@@ -14,12 +14,6 @@
 
     <Window.Styles>
         <Style Selector="Button.recovery-restart">
-            <Setter Property="Background"
-                    Value="{DynamicResource Accent}"/>
-            <Setter Property="Foreground"
-                    Value="{DynamicResource Background}"/>
-            <Setter Property="BorderBrush"
-                    Value="{DynamicResource Accent}"/>
             <Setter Property="BorderThickness"
                     Value="1"/>
             <Setter Property="CornerRadius"
@@ -71,7 +65,7 @@
                            Foreground="{DynamicResource SecondaryText}"/>
 
                 <Button x:Name="RestartButton"
-                        Classes="recovery-restart"
+                        Classes="recovery-restart primary-action"
                         Click="OnRestartClick"/>
             </StackPanel>
         </Border>

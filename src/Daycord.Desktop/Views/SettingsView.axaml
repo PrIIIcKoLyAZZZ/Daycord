@@ -8,53 +8,11 @@
 
     <UserControl.Styles>
         <Style Selector="ComboBox.settings-select">
-            <Setter Property="Background" Value="{DynamicResource Surface}"/>
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SidebarSelectedBackground}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="7"/>
-            <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="MinHeight" Value="40"/>
             <Setter Property="MinWidth" Value="220"/>
-            <Setter Property="FontSize" Value="13"/>
         </Style>
 
         <Style Selector="ComboBox.settings-select:pointerover">
             <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-        </Style>
-
-        <Style Selector="ComboBox.settings-select:focus">
-            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-        </Style>
-
-        <Style Selector="TextBox.settings-duration">
-            <Setter Property="Background" Value="{DynamicResource Surface}"/>
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SidebarSelectedBackground}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="7"/>
-            <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="MinHeight" Value="40"/>
-            <Setter Property="FontSize" Value="13"/>
-        </Style>
-
-        <Style Selector="TextBox.settings-duration:focus">
-            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-        </Style>
-
-        <Style Selector="Button.settings-primary">
-            <Setter Property="Background" Value="{DynamicResource Accent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource Background}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="7"/>
-            <Setter Property="Padding" Value="18,10"/>
-            <Setter Property="MinHeight" Value="40"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-        </Style>
-
-        <Style Selector="Button.settings-primary:disabled">
-            <Setter Property="Opacity" Value="0.5"/>
         </Style>
     </UserControl.Styles>
 
@@ -85,26 +43,16 @@
 
                 <!-- Language -->
 
-                <Border Background="{DynamicResource Surface}"
-                        BorderBrush="{DynamicResource SidebarSelectedBackground}"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="22">
+                <Border Classes="settings-section">
 
                     <StackPanel Spacing="15">
                         <StackPanel Spacing="7">
-                            <TextBlock Text="{Binding LanguageTitle}"
-                                       FontSize="16"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource PrimaryText}"/>
+                            <TextBlock Classes="settings-section-title" Text="{Binding LanguageTitle}"/>
 
-                            <TextBlock Text="{Binding LanguageDescription}"
-                                       FontSize="13"
-                                       TextWrapping="Wrap"
-                                       Foreground="{DynamicResource SecondaryText}"/>
+                            <TextBlock Classes="settings-section-description" Text="{Binding LanguageDescription}"/>
                         </StackPanel>
 
-                        <ComboBox Classes="settings-select"
+                        <ComboBox Classes="settings-select settings-field"
                                   HorizontalAlignment="Left"
                                   ItemsSource="{Binding Languages}"
                                   SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
@@ -123,26 +71,16 @@
 
                 <!-- Appearance -->
 
-                <Border Background="{DynamicResource Surface}"
-                        BorderBrush="{DynamicResource SidebarSelectedBackground}"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="22">
+                <Border Classes="settings-section">
 
                     <StackPanel Spacing="15">
                         <StackPanel Spacing="7">
-                            <TextBlock Text="{Binding AppearanceTitle}"
-                                       FontSize="16"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource PrimaryText}"/>
+                            <TextBlock Classes="settings-section-title" Text="{Binding AppearanceTitle}"/>
 
-                            <TextBlock Text="{Binding AppearanceDescription}"
-                                       FontSize="13"
-                                       TextWrapping="Wrap"
-                                       Foreground="{DynamicResource SecondaryText}"/>
+                            <TextBlock Classes="settings-section-description" Text="{Binding AppearanceDescription}"/>
                         </StackPanel>
 
-                        <ComboBox Classes="settings-select"
+                        <ComboBox Classes="settings-select settings-field"
                                   HorizontalAlignment="Left"
                                   ItemsSource="{Binding Themes}"
                                   SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
@@ -161,34 +99,24 @@
 
                 <!-- Duration of one day -->
 
-                <Border Background="{DynamicResource Surface}"
-                        BorderBrush="{DynamicResource SidebarSelectedBackground}"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="22">
+                <Border Classes="settings-section">
 
                     <StackPanel Spacing="15">
                         <StackPanel Spacing="7">
-                            <TextBlock Text="{Binding DayLengthTitle}"
-                                       FontSize="16"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource PrimaryText}"/>
+                            <TextBlock Classes="settings-section-title" Text="{Binding DayLengthTitle}"/>
 
-                            <TextBlock Text="{Binding DayLengthDescription}"
-                                       FontSize="13"
-                                       TextWrapping="Wrap"
-                                       Foreground="{DynamicResource SecondaryText}"/>
+                            <TextBlock Classes="settings-section-description" Text="{Binding DayLengthDescription}"/>
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal"
                                     Spacing="10">
 
-                            <TextBox Classes="settings-duration"
+                            <TextBox Classes="settings-field"
                                      Width="165"
                                      Text="{Binding DurationInput, Mode=TwoWay}"
                                      PlaceholderText="8h"/>
 
-                            <Button Classes="settings-primary"
+                            <Button Classes="settings-primary-action primary-action"
                                     Content="{Binding SaveDurationLabel}"
                                     Command="{Binding SaveDurationCommand}"
                                     IsEnabled="{Binding CanSaveDuration}"/>

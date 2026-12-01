@@ -8,18 +8,8 @@
 
     <UserControl.Styles>
         <Style Selector="TextBox.details-input">
-            <Setter Property="Background" Value="{DynamicResource Surface}"/>
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Background}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="10,8"/>
             <Setter Property="MinHeight" Value="38"/>
-            <Setter Property="FontSize" Value="12"/>
-        </Style>
-
-        <Style Selector="TextBox.details-input:focus">
-            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
         </Style>
 
         <Style Selector="TextBox.details-input.invalid">
@@ -53,9 +43,6 @@
         </Style>
 
         <Style Selector="Button.details-primary">
-            <Setter Property="Background" Value="{DynamicResource Accent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource Background}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="16,8"/>
@@ -71,10 +58,6 @@
         </Style>
 
         <Style Selector="Button.details-calendar">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="6"/>
             <Setter Property="MinHeight" Value="32"/>
@@ -109,7 +92,7 @@
                 </StackPanel>
 
                 <Button Grid.Column="1"
-                        Classes="details-primary"
+                        Classes="details-primary primary-action"
                         VerticalAlignment="Bottom"
                         Content="{Binding SaveButtonText}"
                         Command="{Binding SaveCommand}"/>
@@ -155,7 +138,7 @@
                                            Foreground="{DynamicResource SecondaryText}"
                                            FontSize="11"/>
 
-                                <TextBox Classes="details-input"
+                                <TextBox Classes="details-input task-entry-field"
                                          Text="{Binding TaskNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          IsEnabled="{Binding CanEdit}"/>
                             </StackPanel>
@@ -166,7 +149,7 @@
                                            FontSize="11"/>
 
                                 <TextBox x:Name="TitleInput"
-                                         Classes="details-input"
+                                         Classes="details-input task-entry-field"
                                          Text="{Binding Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          IsEnabled="{Binding CanEdit}"/>
                             </StackPanel>
@@ -191,7 +174,7 @@
                                             CornerRadius="6"/>
 
                                     <TextBox Grid.Column="0"
-                                             Classes="details-input"
+                                             Classes="details-input task-entry-field"
                                              Classes.invalid="{Binding IsDateInputInvalid}"
                                              Background="Transparent"
                                              BorderThickness="0"
@@ -202,13 +185,13 @@
                                              KeyDown="OnDateKeyDown"/>
 
                                     <Button Grid.Column="1"
-                                            Classes="details-calendar"
+                                            Classes="details-calendar calendar-picker-trigger"
                                             IsEnabled="{Binding CanEdit}"
                                             Content="×"
                                             Click="OnClearDateClick"/>
 
                                     <Button Grid.Column="2"
-                                            Classes="details-calendar"
+                                            Classes="details-calendar calendar-picker-trigger"
                                             IsEnabled="{Binding CanEdit}"
                                             Click="OnCalendarButtonClick">
 
@@ -217,7 +200,7 @@
                                               Stroke="{DynamicResource Accent}"
                                               StrokeThickness="1.6"
                                               StrokeLineCap="Round"
-                                              Data="M3,5 L17,5 L17,18 L3,18 Z M6.5,2 L6.5,8 M13.5,2 L13.5,8 M3,9 L17,9"/>
+                                              Data="{StaticResource CalendarPickerIcon}"/>
                                     </Button>
                                 </Grid>
                             </StackPanel>
@@ -250,7 +233,7 @@
                                        Foreground="{DynamicResource SecondaryText}"
                                        FontSize="11"/>
 
-                            <TextBox Classes="details-input"
+                            <TextBox Classes="details-input task-entry-field"
                                      Width="190"
                                      HorizontalAlignment="Left"
                                      Text="{Binding PlannedTimeInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -380,7 +363,7 @@
                                                             CornerRadius="6"/>
 
                                                     <TextBox Grid.Column="0"
-                                                             Classes="details-input"
+                                                             Classes="details-input task-entry-field"
                                                              Classes.invalid="{Binding IsPeriodDateInputInvalid}"
                                                              Background="Transparent"
                                                              BorderThickness="0"
@@ -390,7 +373,7 @@
                                                              KeyDown="OnPeriodDateKeyDown"/>
 
                                                     <Button Grid.Column="1"
-                                                            Classes="details-calendar"
+                                                            Classes="details-calendar calendar-picker-trigger"
                                                             IsEnabled="{Binding CanSavePeriod}"
                                                             Click="OnPeriodCalendarButtonClick">
 
@@ -399,7 +382,7 @@
                                                               Stroke="{DynamicResource Accent}"
                                                               StrokeThickness="1.6"
                                                               StrokeLineCap="Round"
-                                                              Data="M3,5 L17,5 L17,18 L3,18 Z M6.5,2 L6.5,8 M13.5,2 L13.5,8 M3,9 L17,9"/>
+                                                              Data="{StaticResource CalendarPickerIcon}"/>
                                                     </Button>
                                                 </Grid>
                                             </StackPanel>
@@ -409,7 +392,7 @@
                                                            Foreground="{DynamicResource SecondaryText}"
                                                            FontSize="11"/>
 
-                                                <TextBox Classes="details-input"
+                                                <TextBox Classes="details-input task-entry-field"
                                                          Text="{Binding PeriodDurationInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                          PlaceholderText="{Binding PlannedTimePlaceholder}"
                                                          ToolTip.Tip="{Binding PlannedTimeHint}"
@@ -426,7 +409,7 @@
                                                     Content="{Binding CancelLabel}"
                                                     Command="{Binding CancelPeriodCommand}"/>
 
-                                            <Button Classes="details-primary"
+                                            <Button Classes="details-primary primary-action"
                                                     Content="{Binding SavePeriodLabel}"
                                                     Command="{Binding SavePeriodCommand}"/>
                                         </StackPanel>
@@ -585,7 +568,7 @@
                                                             CornerRadius="6"/>
 
                                                     <TextBox Grid.Column="0"
-                                                             Classes="details-input"
+                                                             Classes="details-input task-entry-field"
                                                              Classes.invalid="{Binding IsWorkDateInputInvalid}"
                                                              Background="Transparent"
                                                              BorderThickness="0"
@@ -595,7 +578,7 @@
                                                              KeyDown="OnWorkDateKeyDown"/>
 
                                                     <Button Grid.Column="1"
-                                                            Classes="details-calendar"
+                                                            Classes="details-calendar calendar-picker-trigger"
                                                             IsEnabled="{Binding CanSaveWorkEntry}"
                                                             Click="OnWorkCalendarButtonClick">
 
@@ -604,7 +587,7 @@
                                                               Stroke="{DynamicResource Accent}"
                                                               StrokeThickness="1.6"
                                                               StrokeLineCap="Round"
-                                                              Data="M3,5 L17,5 L17,18 L3,18 Z M6.5,2 L6.5,8 M13.5,2 L13.5,8 M3,9 L17,9"/>
+                                                              Data="{StaticResource CalendarPickerIcon}"/>
                                                     </Button>
                                                 </Grid>
                                             </StackPanel>
@@ -615,7 +598,7 @@
                                                            Foreground="{DynamicResource SecondaryText}"
                                                            FontSize="11"/>
 
-                                                <TextBox Classes="details-input"
+                                                <TextBox Classes="details-input task-entry-field"
                                                          Text="{Binding WorkDurationInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                          PlaceholderText="{Binding PlannedTimePlaceholder}"
                                                          ToolTip.Tip="{Binding PlannedTimeHint}"
@@ -630,7 +613,7 @@
                                                        Foreground="{DynamicResource SecondaryText}"
                                                        FontSize="11"/>
 
-                                            <TextBox Classes="details-input"
+                                            <TextBox Classes="details-input task-entry-field"
                                                      Text="{Binding WorkDescriptionInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                      AcceptsReturn="True"
                                                      TextWrapping="Wrap"
@@ -645,7 +628,7 @@
                                                        Foreground="{DynamicResource SecondaryText}"
                                                        FontSize="11"/>
 
-                                            <TextBox Classes="details-input"
+                                            <TextBox Classes="details-input task-entry-field"
                                                      Text="{Binding WorkNoteInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                      AcceptsReturn="True"
                                                      TextWrapping="Wrap"
@@ -667,7 +650,7 @@
                                                     Content="{Binding CancelLabel}"
                                                     Command="{Binding CancelWorkEntryCommand}"/>
 
-                                            <Button Classes="details-primary"
+                                            <Button Classes="details-primary primary-action"
                                                     Content="{Binding SaveWorkEntryLabel}"
                                                     Command="{Binding SaveWorkEntryCommand}"/>
                                         </StackPanel>
@@ -682,7 +665,7 @@
                                        Foreground="{DynamicResource SecondaryText}"
                                        FontSize="11"/>
 
-                            <TextBox Classes="details-input"
+                            <TextBox Classes="details-input task-entry-field"
                                      Text="{Binding ShortDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      AcceptsReturn="True"
                                      TextWrapping="Wrap"
@@ -717,7 +700,7 @@
                             </StackPanel>
 
                             <TextBox IsVisible="{Binding IsEditMode}"
-                                     Classes="details-input"
+                                     Classes="details-input task-entry-field"
                                      Text="{Binding DescriptionMarkdown, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      FontFamily="Menlo, Consolas, Courier New"
                                      FontSize="12"
@@ -776,17 +759,13 @@
         <Grid ZIndex="20"
               IsVisible="{Binding IsDiscardConfirmationOpen}">
 
-            <Border Background="#AA000000"/>
+            <Border Classes="confirmation-matte"/>
 
-            <Border Background="{DynamicResource Surface}"
+            <Border Classes="confirmation-surface"
                     BorderBrush="{DynamicResource Accent}"
-                    BorderThickness="1"
-                    CornerRadius="10"
                     MaxWidth="420"
                     Margin="12"
-                    Padding="22"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
+                    Padding="22">
 
                 <StackPanel Spacing="16">
                     <TextBlock Text="{Binding DiscardConfirmationTitle}"
@@ -808,7 +787,7 @@
                                 Content="{Binding KeepEditingLabel}"
                                 Command="{Binding KeepEditingCommand}"/>
 
-                        <Button Classes="details-primary"
+                        <Button Classes="details-primary primary-action"
                                 Content="{Binding DiscardLabel}"
                                 Command="{Binding ConfirmDiscardCommand}"/>
                     </StackPanel>
@@ -820,17 +799,13 @@
         <Grid ZIndex="18"
               IsVisible="{Binding IsDeletePeriodConfirmationOpen}">
 
-            <Border Background="#AA000000"/>
+            <Border Classes="confirmation-matte"/>
 
-            <Border Background="{DynamicResource Surface}"
+            <Border Classes="confirmation-surface"
                     BorderBrush="{DynamicResource Accent}"
-                    BorderThickness="1"
-                    CornerRadius="10"
                     MaxWidth="420"
                     Margin="12"
-                    Padding="22"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
+                    Padding="22">
 
                 <StackPanel Spacing="16">
                     <TextBlock Text="{Binding DeletePeriodTitle}"
@@ -852,7 +827,7 @@
                                 Content="{Binding CancelLabel}"
                                 Command="{Binding CancelDeletePeriodCommand}"/>
 
-                        <Button Classes="details-primary"
+                        <Button Classes="details-primary primary-action"
                                 Content="{Binding DeletePeriodLabel}"
                                 Command="{Binding ConfirmDeletePeriodCommand}"/>
                     </StackPanel>
@@ -864,17 +839,13 @@
         <Grid ZIndex="19"
               IsVisible="{Binding IsDeleteWorkEntryConfirmationOpen}">
 
-            <Border Background="#AA000000"/>
+            <Border Classes="confirmation-matte"/>
 
-            <Border Background="{DynamicResource Surface}"
+            <Border Classes="confirmation-surface"
                     BorderBrush="{DynamicResource Accent}"
-                    BorderThickness="1"
-                    CornerRadius="10"
                     MaxWidth="420"
                     Margin="12"
-                    Padding="22"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
+                    Padding="22">
 
                 <StackPanel Spacing="16">
                     <TextBlock Text="{Binding DeleteWorkEntryTitle}"
@@ -896,7 +867,7 @@
                                 Content="{Binding CancelLabel}"
                                 Command="{Binding CancelDeleteWorkEntryCommand}"/>
 
-                        <Button Classes="details-primary"
+                        <Button Classes="details-primary primary-action"
                                 Content="{Binding DeleteWorkEntryLabel}"
                                 Command="{Binding ConfirmDeleteWorkEntryCommand}"/>
                     </StackPanel>

@@ -21,12 +21,9 @@
                         <Grid ColumnDefinitions="Auto,*"
                               ColumnSpacing="7">
 
-                            <TextBlock Grid.Column="0"
+                            <TextBlock Classes="work-entry-number" Grid.Column="0"
                                        Text="{Binding TaskNumber}"
                                        IsVisible="{Binding HasTaskNumber}"
-                                       Foreground="{DynamicResource Accent}"
-                                       FontSize="11"
-                                       FontWeight="SemiBold"
                                        VerticalAlignment="Center"/>
 
                             <TextBlock Grid.Column="1"
@@ -59,11 +56,8 @@
                                 Spacing="9"
                                 VerticalAlignment="Center">
 
-                        <TextBlock Text="{Binding DurationText}"
+                        <TextBlock Classes="work-entry-duration" Text="{Binding DurationText}"
                                    IsVisible="{Binding HasDuration}"
-                                   Foreground="{DynamicResource Accent}"
-                                   FontWeight="SemiBold"
-                                   FontSize="12"
                                    VerticalAlignment="Center"/>
 
                         <Path Width="12"
@@ -72,7 +66,7 @@
                               Stroke="{DynamicResource SecondaryText}"
                               StrokeThickness="1.6"
                               StrokeLineCap="Round"
-                              Data="M4,2 L9,6 L4,10"/>
+                              Data="{StaticResource OpenWorkEntryIcon}"/>
                     </StackPanel>
                 </Grid>
             </Button>
@@ -187,12 +181,6 @@
         </Style>
 
         <Style Selector="Button.calendar-retry">
-            <Setter Property="Background"
-                    Value="{DynamicResource Accent}"/>
-            <Setter Property="Foreground"
-                    Value="{DynamicResource Background}"/>
-            <Setter Property="BorderBrush"
-                    Value="{DynamicResource Accent}"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="12,8"/>
         </Style>
@@ -229,7 +217,7 @@
                                   Stroke="{DynamicResource PrimaryText}"
                                   StrokeThickness="1.8"
                                   StrokeLineCap="Round"
-                                  Data="M11,3 L5,8 L11,13"/>
+                                  Data="{StaticResource CalendarPreviousMonthIcon}"/>
                         </Button>
 
                         <TextBlock Grid.Column="1"
@@ -252,7 +240,7 @@
                                   Stroke="{DynamicResource PrimaryText}"
                                   StrokeThickness="1.8"
                                   StrokeLineCap="Round"
-                                  Data="M5,3 L11,8 L5,13"/>
+                                  Data="{StaticResource CalendarNextMonthIcon}"/>
                         </Button>
 
                         <!-- Loading occupies the header, so it cannot move the month grid. -->
@@ -427,7 +415,7 @@
                                TextWrapping="Wrap"
                                FontSize="12"/>
 
-                    <Button Classes="calendar-retry"
+                    <Button Classes="calendar-retry primary-action"
                             HorizontalAlignment="Left"
                             Content="{Binding RetryLabel}"
                             Command="{Binding RetryCommand}"/>

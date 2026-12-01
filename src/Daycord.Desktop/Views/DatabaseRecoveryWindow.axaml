@@ -14,9 +14,6 @@
 
     <Window.Styles>
         <Style Selector="Button.recovery-close">
-            <Setter Property="Background" Value="{DynamicResource Accent}" />
-            <Setter Property="Foreground" Value="{DynamicResource Background}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="22,11" />
@@ -53,7 +50,7 @@
                            Foreground="{DynamicResource SecondaryText}" />
 
                 <Button x:Name="CloseButton"
-                        Classes="recovery-close"
+                        Classes="recovery-close primary-action"
                         IsVisible="False"
                         Click="OnCloseClick" />
             </StackPanel>

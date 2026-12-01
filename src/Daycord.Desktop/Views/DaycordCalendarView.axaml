@@ -145,7 +145,7 @@
                               Stroke="{DynamicResource PrimaryText}"
                               StrokeThickness="1.8"
                               StrokeLineCap="Round"
-                              Data="M11,3 L5,8 L11,13" />
+                              Data="{StaticResource CalendarPreviousMonthIcon}" />
                     </Button>
 
                     <TextBlock x:Name="MonthTitle"
@@ -166,7 +166,7 @@
                               Stroke="{DynamicResource PrimaryText}"
                               StrokeThickness="1.8"
                               StrokeLineCap="Round"
-                              Data="M5,3 L11,8 L5,13" />
+                              Data="{StaticResource CalendarNextMonthIcon}" />
                     </Button>
 
                 </Grid>

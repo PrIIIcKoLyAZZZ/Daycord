@@ -66,9 +66,6 @@
             <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}"/>
         </Style>
         <Style Selector="Button.reports-primary">
-            <Setter Property="Background" Value="{DynamicResource Accent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource Background}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="7"/>
             <Setter Property="Padding" Value="16,10"/>
@@ -155,10 +152,6 @@
             <Setter Property="FontSize" Value="12"/>
         </Style>
         <Style Selector="Button.reports-calendar">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Width" Value="36"/>
             <Setter Property="Height" Value="36"/>
@@ -229,7 +222,7 @@
                                                      LostFocus="OnDateInputLostFocus"
                                                      KeyDown="OnDateInputKeyDown"/>
                                             <Button Grid.Column="1"
-                                                    Classes="reports-calendar"
+                                                    Classes="reports-calendar calendar-picker-trigger"
                                                     ToolTip.Tip="{Binding UiLabels.DateFrom}"
                                                     Click="OnFromCalendarClick">
                                                 <Path Width="18" Height="18"
@@ -237,7 +230,7 @@
                                                       Stroke="{DynamicResource Accent}"
                                                       StrokeThickness="1.6"
                                                       StrokeLineCap="Round"
-                                                      Data="M3,5 L17,5 L17,18 L3,18 Z M6.5,2 L6.5,8 M13.5,2 L13.5,8 M3,9 L17,9"/>
+                                                      Data="{StaticResource CalendarPickerIcon}"/>
                                             </Button>
                                         </Grid>
                                     </Border>
@@ -260,7 +253,7 @@
                                                      LostFocus="OnDateInputLostFocus"
                                                      KeyDown="OnDateInputKeyDown"/>
                                             <Button Grid.Column="1"
-                                                    Classes="reports-calendar"
+                                                    Classes="reports-calendar calendar-picker-trigger"
                                                     ToolTip.Tip="{Binding UiLabels.DateTo}"
                                                     Click="OnToCalendarClick">
                                                 <Path Width="18" Height="18"
@@ -268,7 +261,7 @@
                                                       Stroke="{DynamicResource Accent}"
                                                       StrokeThickness="1.6"
                                                       StrokeLineCap="Round"
-                                                      Data="M3,5 L17,5 L17,18 L3,18 Z M6.5,2 L6.5,8 M13.5,2 L13.5,8 M3,9 L17,9"/>
+                                                      Data="{StaticResource CalendarPickerIcon}"/>
                                             </Button>
                                         </Grid>
                                     </Border>
@@ -501,7 +494,7 @@
                     <Grid ColumnDefinitions="Auto,*,Auto"
                           ColumnSpacing="12">
                         <Button Grid.Column="0"
-                                Classes="reports-primary reports-export"
+                                Classes="reports-primary reports-export primary-action"
                                 Command="{Binding ExportCommand}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Path Width="16" Height="16"
@@ -679,7 +672,7 @@
                                          Text="{Binding NewPresetName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          PlaceholderText="{Binding UiLabels.NewPresetNamePlaceholder}"/>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Classes="reports-primary"
+                                    <Button Classes="reports-primary primary-action"
                                             Content="{Binding UiLabels.CreatePreset}"
                                             Command="{Binding CreatePresetCommand}"/>
                                     <Button Classes="reports-action"
@@ -697,7 +690,7 @@
                                 <TextBox Classes="reports-input"
                                          Text="{Binding PresetNameDraft, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Classes="reports-primary"
+                                    <Button Classes="reports-primary primary-action"
                                             Content="{Binding UiLabels.SavePresetName}"
                                             Command="{Binding SaveColumnsCommand}"/>
                                     <Button Classes="reports-action"
@@ -771,7 +764,7 @@
                                        Text="{Binding UiLabels.UnsavedChanges}"
                                        FontSize="12"
                                        Foreground="{DynamicResource Accent}"/>
-                            <Button Classes="reports-primary"
+                            <Button Classes="reports-primary primary-action"
                                     HorizontalAlignment="Left"
                                     Content="{Binding UiLabels.SaveColumnSettings}"
                                     Command="{Binding SaveColumnsCommand}"/>
@@ -787,17 +780,12 @@
               Focusable="True"
               KeyDown="OnDeleteConfirmationKeyDown"
               ZIndex="100">
-            <Border Background="#AA000000"/>
-            <Border Width="440"
+            <Border Classes="confirmation-matte"/>
+            <Border Classes="confirmation-surface" Width="440"
                     MaxWidth="440"
                     Margin="18"
                     Padding="24"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Background="{DynamicResource Surface}"
-                    BorderBrush="{DynamicResource SidebarSelectedBackground}"
-                    BorderThickness="1"
-                    CornerRadius="10">
+                    BorderBrush="{DynamicResource SidebarSelectedBackground}">
                 <StackPanel Spacing="16">
                     <TextBlock Text="{Binding UiLabels.DeletePreset}"
                                FontSize="18"
@@ -824,7 +812,7 @@
                                 Content="{Binding UiLabels.Cancel}"
                                 Click="OnCancelDeletePresetClick"/>
                         <Button x:Name="ConfirmPresetDeletionButton"
-                                Classes="reports-primary"
+                                Classes="reports-primary primary-action"
                                 Content="{Binding UiLabels.DeletePreset}"
                                 Click="OnConfirmDeletePresetClick"/>
                     </StackPanel>
