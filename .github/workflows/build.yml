@@ -6,11 +6,6 @@ on:
       - develop
       - main
 
-  push:
-    branches:
-      - develop
-      - main
-
   workflow_dispatch:
 
 permissions:
