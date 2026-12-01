@@ -6,11 +6,6 @@ on:
       - develop
       - main
 
-  push:
-    branches:
-      - develop
-      - main
-
   workflow_dispatch:
 
 permissions:
@@ -22,20 +17,9 @@ concurrency:
 
 jobs:
   build:
-    name: Build (${{ matrix.platform }})
-
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            platform: Windows x64
-
-          - os: macos-15
-            platform: macOS ARM64
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -48,8 +32,5 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Restore dependencies
-        run: dotnet restore Daycord.slnx
-
       - name: Build solution
-        run: dotnet build Daycord.slnx --configuration Release --no-restore
+        run: dotnet build Daycord.slnx --configuration Release
