@@ -1,4 +1,3 @@
-
 ---
 name: daycord-pr-approve
 description: Publish a GitHub App approval for an explicitly identified Daycord PR at the maintainer's explicit request, without independent code review.

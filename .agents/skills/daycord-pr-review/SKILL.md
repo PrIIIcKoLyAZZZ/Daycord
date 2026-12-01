@@ -1,4 +1,3 @@
-
 ---
 name: daycord-pr-review
 description: Independently review an explicitly identified Daycord pull request and, when authorized, publish APPROVE or REQUEST_CHANGES as the GitHub App.
