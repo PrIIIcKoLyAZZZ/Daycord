@@ -300,26 +300,33 @@ def publish(token, pr, head, base, mode, data=None):
     return verified
 
 
+def approve(token, pr):
+    """Snapshot the current revision, then use the existing Quick Approve guards."""
+    p = pull(token, pr)
+    return publish(token, pr, p["head"]["sha"], p["base"]["sha"], "quick")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check")
-    for name in ("inspect", "diff", "publish"):
+    for name in ("inspect", "diff", "publish", "approve"):
         command = commands.add_parser(name)
         command.add_argument("--pr", required=True, type=int)
         if name == "inspect":
             command.add_argument("--with-description", action="store_true")
-        if name != "inspect":
+        if name in {"diff", "publish"}:
             command.add_argument("--head", required=True)
             command.add_argument("--base", required=True)
         if name == "publish":
             command.add_argument("--mode", required=True, choices=["quick", "full"])
+        if name in {"publish", "approve"}:
             command.add_argument("--confirm-publish", required=True, action="store_true")
     args = parser.parse_args()
     if args.command in {"diff", "publish"}:
         require(SHA.fullmatch(args.head) and SHA.fullmatch(args.base), "Expected full commit SHAs")
-    token = authenticate(args.repo, write=args.command == "publish")
+    token = authenticate(args.repo, write=args.command in {"publish", "approve"})
     if args.command == "check":
         result = {"repository": REPO, "app": SLUG, "expected_reviewer": BOT, "access": "read"}
     elif args.command == "inspect":
@@ -335,6 +342,8 @@ def main():
         raw, _ = complete_diff(token, args.pr, p)
         print(raw, end="")
         return
+    elif args.command == "approve":
+        result = approve(token, args.pr)
     else:
         data = None
         if args.mode == "full":

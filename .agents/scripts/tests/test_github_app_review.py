@@ -1,3 +1,6 @@
+import contextlib
+import io
+import sys
 import importlib.util
 import tempfile
 import unittest
@@ -76,6 +79,45 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(sent["commit_id"], HEAD)
             self.assertIn(r.QUICK, sent["body"])
             diff.assert_not_called()
+
+    def test_approve_snapshots_current_revision(self):
+        new_head = "c" * 40
+        p = {**PR, "head": {"sha": new_head}}
+        with patch.object(r, "pull", return_value=p), patch.object(r, "publish", return_value={"state": "APPROVED"}) as publish:
+            self.assertEqual(r.approve("secret", 7)["state"], "APPROVED")
+            publish.assert_called_once_with("secret", 7, new_head, BASE, "quick")
+
+    def test_approve_stale_snapshot_stops_before_post(self):
+        for changed in ({**PR, "head": {"sha": "c" * 40}},
+                        {**PR, "base": {**PR["base"], "sha": "d" * 40}}):
+            with self.subTest(changed=changed), patch.object(r, "api", side_effect=[PR, PR, changed]) as api, patch.object(r, "reviews", return_value=[]):
+                with self.assertRaisesRegex(r.Stop, "SHA changed"):
+                    r.approve("secret", 7)
+                self.assertEqual([call.args[0] for call in api.call_args_list], ["GET", "GET", "GET"])
+
+    def test_approve_after_dismissed_review(self):
+        new_head = "c" * 40
+        p = {**PR, "head": {"sha": new_head}}
+        old = approved(state="DISMISSED")
+        new = {**approved(), "commit_id": new_head}
+        with patch.object(r, "pull", return_value=p), patch.object(r, "reviews", return_value=[old]), patch.object(r, "api", return_value=new) as api, patch.object(r, "complete_diff") as diff:
+            self.assertEqual(r.approve("secret", 7)["commit_id"], new_head)
+            self.assertEqual(api.call_args_list[0].args[3]["commit_id"], new_head)
+            diff.assert_not_called()
+
+    def test_approve_cli_requires_confirmation(self):
+        argv = ["review", "--repo", r.REPO, "approve", "--pr", "7"]
+        with patch.object(sys, "argv", argv), patch.object(r, "authenticate") as auth, contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
+            r.main()
+        self.assertEqual(exc.exception.code, 2)
+        auth.assert_not_called()
+
+    def test_approve_cli_uses_write_token(self):
+        argv = ["review", "--repo", r.REPO, "approve", "--pr", "7", "--confirm-publish"]
+        with patch.object(sys, "argv", argv), patch.object(r, "authenticate", return_value="secret") as auth, patch.object(r, "approve", return_value={"state": "APPROVED"}) as approve, contextlib.redirect_stdout(io.StringIO()):
+            r.main()
+            auth.assert_called_once_with(r.REPO, write=True)
+            approve.assert_called_once_with("secret", 7)
 
     def test_uncertain_post(self):
         with patch.object(r, "pull", return_value=PR), patch.object(r, "reviews", return_value=[]), patch.object(r, "api", side_effect=r.Stop("network")) as api:

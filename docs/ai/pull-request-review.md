@@ -1,6 +1,6 @@
 # Local GitHub App pull request reviews
 
-ShaCall-Squad-Agent is installed only where authorized. The Daycord publisher is intentionally restricted to `PrIIIcKoLyAZZZ/Daycord`. GitHub App settings: webhook/OAuth not required, repository Pull requests **Read and write**, Metadata read, Contents read (for source inspection), Actions/Checks read only if needed. No contents write, administration or bypass permission. Review events do not guarantee branch protection will count the approval as an independent required review.
+ShaCall-Squad-Agent is installed only where authorized. The Daycord publisher is intentionally restricted to `PrIIIcKoLyAZZZ/Daycord`. GitHub App settings: webhook/OAuth not required, repository Pull requests **Read and write**, Metadata read, Contents **Read and write** on the installed app (required in Daycord for GitHub to count the bot approval); Actions/Checks read only if needed. The publisher still requests only Pull requests read/write in its temporary token. No administration or bypass permission. Contents write expands the app private key’s potential privileges; restrict installations and protect the key. Review events do not guarantee branch protection will count the approval as an independent required review.
 
 ## Local configuration
 
@@ -13,7 +13,8 @@ Run in the **trusted accepted base checkout**, not a PR-controlled checkout. The
 - `check`: read-only app/installation/repository validation; verifies installation permission, does not submit a review.
 - `inspect --pr NUMBER`: metadata, full head/base SHAs and existing bot review states. Add `--with-description` for full review.
 - `diff --pr NUMBER --head HEAD_SHA --base BASE_SHA`: validated text diff. Missing patches, binary files, rename-only/mode-only diffs, pagination or response limits stop this operation. Do not approve such changes automatically with this version.
-- `publish --pr NUMBER --head HEAD_SHA --base BASE_SHA --mode quick --confirm-publish`: explicit maintainer approval, no independent review.
+- `approve --pr NUMBER --confirm-publish`: explicit maintainer approval of the current revision without independent review. Automatically captures current head/base SHAs and stops if they change; never retries a new revision automatically.
+- `publish --pr NUMBER --head HEAD_SHA --base BASE_SHA --mode quick --confirm-publish`: same approval, pinned to explicitly supplied SHAs.
 - `publish --pr NUMBER --head HEAD_SHA --base BASE_SHA --mode full --confirm-publish`: read a JSON review from stdin. Example: `{"summary":"Static review of the published diff. Tests not run.","findings":[]}`. Each finding has `priority`, `path`, `line`, `side` (optional, defaults to RIGHT) and `body` (impact and suggested fix). Use a protected temporary input file. P0–P2 trigger REQUEST_CHANGES; otherwise APPROVE. All findings appear in the summary; valid changed lines also get inline comments. A hidden payload marker helps detect duplicates.
 
 Use `$daycord-pr-approve PR #NUMBER — approve without independent review and publish` or `$daycord-pr-review PR #NUMBER — review and publish the verdict`. The user may request analysis only; do not publish without explicit authorization. Use a fresh session in the accepted base checkout. Never execute untrusted PR code while credentials are accessible. Read exact commit contents with Git, without checkout. No merge or push functionality exists.
