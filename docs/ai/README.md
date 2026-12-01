@@ -4,6 +4,7 @@
 - [UI conventions](conventions.md) — theme application, resource scope and localization.
 - [Persistence](persistence.md) — migration integrity and recovery boundaries.
 - [Known limits](known-limits.md) — recovery, synchronization and distribution.
+- [Design system](../../DESIGN.md) — product identity, visual hierarchy, interaction patterns, motion and anti-slop design guidance.
 - [Maintaining these notes](memory-maintenance.md) — scope and link conventions.
 - [Pull request review](pull-request-review.md) — local GitHub App review workflows, authentication and publication.
 
