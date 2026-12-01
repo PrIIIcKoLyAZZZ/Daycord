@@ -49,5 +49,15 @@ secrets.json
 *.tmp
 *.temp
 
+# Local Codex configuration and state
+/.codex/config.toml
+/.codex/sessions/
+/.codex/log/
+/.codex/logs/
+/.codex/cache/
+
+# Local Serena project state
+/.serena/
+
 # Generated Excel reports
 *.xlsx
