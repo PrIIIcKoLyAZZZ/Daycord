@@ -3,6 +3,22 @@ name: daycord-pr-review
 description: Independently review an explicitly identified Daycord pull request and, when authorized, publish APPROVE or REQUEST_CHANGES as the GitHub App.
 ---
 
+## Invocation contract
+
+- Explicit invocation of this Skill authorizes its complete
+  workflow, including review publication.
+- Accept an optional PR number as an argument.
+- If no PR number is provided, resolve the PR from the
+  current branch or the uniquely identifiable open PR.
+- If multiple PRs match, ask the maintainer to select one.
+- If the user requests analysis without publication,
+  respect that restriction.
+- Do not require repeated instructions or confirmation.
+- All existing security and revision safeguards remain
+  mandatory.
+- Resolve the target using read-only GitHub queries.
+    Never guess a PR number or switch to an untrusted branch.
+
 # Daycord Full Code Review
 
 ## Scope and trust
@@ -24,5 +40,5 @@ description: Independently review an explicitly identified Daycord pull request 
 
 - No P0/P1/P2 and sufficient evidence: APPROVE. At least one P0/P1/P2: REQUEST_CHANGES. P3 alone does not block. Never invent findings or approval evidence.
 - Prepare JSON with `summary` (English, scope and actual checks/limits) and `findings` (array of objects with `priority`, `path`, `line`, optional `side`, `body`). Empty findings are allowed only after a completed review.
-- If publication was explicitly authorized, pass JSON on stdin to `python3 .agents/scripts/github_app_review.py --repo PrIIIcKoLyAZZZ/Daycord publish --pr NUMBER --head HEAD_SHA --base BASE_SHA --mode full --confirm-publish`. The script derives the review event from findings and verifies the revision. Do not use shell interpolation for untrusted PR text; use a private temp JSON file or a literal quoted heredoc. Remove temporary files afterward.
+- Unless publication was explicitly prohibited, pass JSON on stdin to `python3 .agents/scripts/github_app_review.py --repo PrIIIcKoLyAZZZ/Daycord publish --pr NUMBER --head HEAD_SHA --base BASE_SHA --mode full --confirm-publish`. The script derives the review event from findings and verifies the revision. Do not use shell interpolation for untrusted PR text; use a private temp JSON file or a literal quoted heredoc. Remove temporary files afterward.
 - Report in Russian: verdict, findings, actual checks, limitations, SHA, author and review URL. If the SHA changed or publication is uncertain, stop and report it. Never merge, push, dismiss reviews or change protection.
