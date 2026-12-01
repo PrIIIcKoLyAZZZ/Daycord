@@ -1,0 +1,6 @@
+# Architecture entry points
+
+- Lifecycle and DI start in `src/Daycord.Desktop/Program.cs`, `App.axaml.cs` and [ServiceRegistration](../../src/Daycord.Desktop/Bootstrap/ServiceRegistration.cs). `ResolveDataPaths` selects `Daycord-test` in Debug. See the [startup sequence](../architecture.md#51-startup-sequence) and [database isolation](../testing.md#5-database-isolation).
+- Core owns domain and application contracts, models and services. Infrastructure implements storage, recovery and Excel export. Desktop composes implementations through DI. See [layer dependencies](../architecture.md#4-dependency-architecture) and the [Core](../../src/Daycord.Core/Daycord.Core.csproj), [Infrastructure](../../src/Daycord.Infrastructure/Daycord.Infrastructure.csproj) and [Desktop](../../src/Daycord.Desktop/Daycord.Desktop.csproj) project files.
+- Desktop's `Navigation/NavigationService` and `Navigation/PageKind` coordinate routing. [MainWindow](../../src/Daycord.Desktop/Views/MainWindow.axaml) maps page ViewModels to views. See [UI conventions](conventions.md) for resource scope.
+- Reports span Core application services and `src/Daycord.Infrastructure/Reports`. Desktop's `Reports` directory and report ViewModels own presentation. Storage and recovery entry points are in [persistence](persistence.md).
