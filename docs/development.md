@@ -527,27 +527,35 @@ when an appropriate dynamic resource exists.
 
 ### Shared AXAML Resources
 
-Reusable styles, animations, effects, and icon geometries
-should be placed in appropriate shared resource dictionaries.
+[App.axaml](../src/Daycord.Desktop/App.axaml) merges `Themes/Palette.axaml`
+and then [SharedIcons.axaml](../src/Daycord.Desktop/Themes/SharedIcons.axaml)
+into application resources. Use `StaticResource` for shared icon geometries
+and `DynamicResource` for brushes that follow the active theme.
 
-Existing examples:
+Application styles load `FluentTheme` first, followed by these style includes
+in order.
 
-```text
-Styles/Sidebar.axaml
-Styles/OverlayEffects.axaml
-Themes/NavigationIcons.axaml
-```
+1. [Buttons.axaml](../src/Daycord.Desktop/Styles/Buttons.axaml) defines shared
+   action styles, including primary actions, task-opening buttons and calendar
+   field actions.
+2. [Inputs.axaml](../src/Daycord.Desktop/Styles/Inputs.axaml) defines base field
+   styles and focus styling for task entry and settings.
+3. [Surfaces.axaml](../src/Daycord.Desktop/Styles/Surfaces.axaml) defines
+   settings sections, confirmation surfaces and the static confirmation matte.
+4. [Typography.axaml](../src/Daycord.Desktop/Styles/Typography.axaml) defines
+   roles for settings section text and work-entry metadata.
 
-When developing new UI elements:
+Apply shared styles through explicit opt-in classes in `Classes`. Share
+definitions that serve the same purpose. Keep view-specific sizing, validation,
+template parts and interaction states local where they differ. For example,
+Tasks and Quick Task share the appearance of the open-task button, while
+each view controls when its row reveals the button.
 
-1. Reuse existing shared resources where appropriate.
-2. Centralize newly introduced reusable behavior.
-3. Avoid duplicating animations and icon geometries.
-4. Preserve light and dark theme compatibility.
-5. Keep screen-specific styling local when reuse is unnecessary.
-
-Do not assume all existing UI resources are already
-centralized.
+[MainWindow.axaml](../src/Daycord.Desktop/Views/MainWindow.axaml) loads
+`Themes/NavigationIcons.axaml` in window resources and includes
+`Styles/Sidebar.axaml` before `Styles/OverlayEffects.axaml` in window styles.
+See the [overlay scope convention](ai/conventions.md#ui-conventions) before
+changing the delete confirmation includes.
 
 Broader refactoring should be handled separately from
 unrelated feature or bugfix work.

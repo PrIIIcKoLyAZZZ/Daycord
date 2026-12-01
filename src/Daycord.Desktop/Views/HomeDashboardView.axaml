@@ -16,12 +16,9 @@
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                     <StackPanel Grid.Column="0" Spacing="5">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
-                            <TextBlock Grid.Column="0"
+                            <TextBlock Classes="work-entry-number" Grid.Column="0"
                                        Text="{Binding TaskNumber}"
                                        IsVisible="{Binding HasTaskNumber}"
-                                       FontSize="11"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource Accent}"
                                        VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="1"
                                        Text="{Binding TaskTitle}"
@@ -52,18 +49,15 @@
                                 Orientation="Horizontal"
                                 Spacing="10"
                                 VerticalAlignment="Center">
-                        <TextBlock Text="{Binding DurationText}"
+                        <TextBlock Classes="work-entry-duration" Text="{Binding DurationText}"
                                    IsVisible="{Binding HasDuration}"
-                                   FontSize="12"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource Accent}"
                                    VerticalAlignment="Center"/>
                         <Path Width="11" Height="11"
                               Stretch="Uniform"
                               Stroke="{DynamicResource SecondaryText}"
                               StrokeThickness="1.6"
                               StrokeLineCap="Round"
-                              Data="M4,2 L9,6 L4,10"/>
+                              Data="{StaticResource OpenWorkEntryIcon}"/>
                     </StackPanel>
                 </Grid>
             </Button>
@@ -125,9 +119,6 @@
         </Style>
 
         <Style Selector="Button.home-retry">
-            <Setter Property="Background" Value="{DynamicResource Accent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource Background}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="14,8"/>
@@ -176,7 +167,7 @@
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource PrimaryText}"
                                FontSize="13"/>
-                    <Button Classes="home-retry"
+                    <Button Classes="home-retry primary-action"
                             HorizontalAlignment="Left"
                             Content="{Binding RetryLabel}"
                             Command="{Binding RetryCommand}"/>

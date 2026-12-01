@@ -9,12 +9,18 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude
                     Source="avares://Daycord.Desktop/Themes/Palette.axaml" />
+                <ResourceInclude
+                    Source="avares://Daycord.Desktop/Themes/SharedIcons.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
         <FluentTheme />
+        <StyleInclude Source="avares://Daycord.Desktop/Styles/Buttons.axaml" />
+        <StyleInclude Source="avares://Daycord.Desktop/Styles/Inputs.axaml" />
+        <StyleInclude Source="avares://Daycord.Desktop/Styles/Surfaces.axaml" />
+        <StyleInclude Source="avares://Daycord.Desktop/Styles/Typography.axaml" />
     </Application.Styles>
 
 </Application>

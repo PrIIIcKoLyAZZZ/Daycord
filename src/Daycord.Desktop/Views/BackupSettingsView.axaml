@@ -6,19 +6,6 @@
              Background="{DynamicResource Background}">
 
     <UserControl.Styles>
-        <Style Selector="Button.backup-primary">
-            <Setter Property="Background"
-                    Value="{DynamicResource Accent}"/>
-            <Setter Property="Foreground"
-                    Value="{DynamicResource Background}"/>
-            <Setter Property="BorderBrush"
-                    Value="{DynamicResource Accent}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="7"/>
-            <Setter Property="Padding" Value="18,10"/>
-            <Setter Property="MinHeight" Value="40"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-        </Style>
 
         <Style Selector="Button.backup-secondary">
             <Setter Property="Background"
@@ -38,9 +25,6 @@
                     Value="{DynamicResource SidebarSelectedBackground}"/>
         </Style>
 
-        <Style Selector="Button.backup-primary:disabled">
-            <Setter Property="Opacity" Value="0.5"/>
-        </Style>
 
         <Style Selector="Button.backup-secondary:disabled">
             <Setter Property="Opacity" Value="0.5"/>
@@ -72,26 +56,16 @@
 
         <!-- Create backup -->
 
-        <Border Background="{DynamicResource Surface}"
-                BorderBrush="{DynamicResource SidebarSelectedBackground}"
-                BorderThickness="1"
-                CornerRadius="10"
-                Padding="22">
+        <Border Classes="settings-section">
 
             <StackPanel Spacing="15">
                 <StackPanel Spacing="7">
-                    <TextBlock Text="{Binding CreateTitle}"
-                               FontSize="16"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource PrimaryText}"/>
+                    <TextBlock Classes="settings-section-title" Text="{Binding CreateTitle}"/>
 
-                    <TextBlock Text="{Binding CreateDescription}"
-                               FontSize="13"
-                               TextWrapping="Wrap"
-                               Foreground="{DynamicResource SecondaryText}"/>
+                    <TextBlock Classes="settings-section-description" Text="{Binding CreateDescription}"/>
                 </StackPanel>
 
-                <Button Classes="backup-primary"
+                <Button Classes="settings-primary-action primary-action"
                         HorizontalAlignment="Left"
                         Content="{Binding CreateButtonLabel}"
                         IsEnabled="{Binding CanStartOperation}"
@@ -101,23 +75,13 @@
 
         <!-- Restore backup -->
 
-        <Border Background="{DynamicResource Surface}"
-                BorderBrush="{DynamicResource SidebarSelectedBackground}"
-                BorderThickness="1"
-                CornerRadius="10"
-                Padding="22">
+        <Border Classes="settings-section">
 
             <StackPanel Spacing="15">
                 <StackPanel Spacing="7">
-                    <TextBlock Text="{Binding RestoreTitle}"
-                               FontSize="16"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource PrimaryText}"/>
+                    <TextBlock Classes="settings-section-title" Text="{Binding RestoreTitle}"/>
 
-                    <TextBlock Text="{Binding RestoreDescription}"
-                               FontSize="13"
-                               TextWrapping="Wrap"
-                               Foreground="{DynamicResource SecondaryText}"/>
+                    <TextBlock Classes="settings-section-description" Text="{Binding RestoreDescription}"/>
                 </StackPanel>
 
                 <Button Classes="backup-secondary"
@@ -161,7 +125,7 @@
                             IsEnabled="{Binding CanConfirmRestore}"
                             Click="OnCancelRestoreClicked"/>
 
-                    <Button Classes="backup-primary"
+                    <Button Classes="settings-primary-action primary-action"
                             Content="{Binding ConfirmLabel}"
                             IsEnabled="{Binding CanConfirmRestore}"
                             Click="OnConfirmRestoreClicked"/>

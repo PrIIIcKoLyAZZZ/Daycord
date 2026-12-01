@@ -1,0 +1,21 @@
+<Styles xmlns="https://github.com/avaloniaui">
+    <Style Selector="Border.settings-section">
+        <Setter Property="Background" Value="{DynamicResource Surface}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SidebarSelectedBackground}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="22"/>
+    </Style>
+
+    <Style Selector="Border.confirmation-surface">
+        <Setter Property="Background" Value="{DynamicResource Surface}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="Border.confirmation-matte">
+        <Setter Property="Background" Value="#AA000000"/>
+    </Style>
+</Styles>

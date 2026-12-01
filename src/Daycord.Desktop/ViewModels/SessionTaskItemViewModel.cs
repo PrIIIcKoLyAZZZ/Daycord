@@ -37,9 +37,6 @@ public sealed class SessionTaskItemViewModel : ObservableObject
 
     public long? PlannedMinutes { get; }
 
-    public bool HasTaskDate =>
-        TaskDate.HasValue;
-
     public bool HasTaskNumber =>
         !string.IsNullOrWhiteSpace(TaskNumber);
 

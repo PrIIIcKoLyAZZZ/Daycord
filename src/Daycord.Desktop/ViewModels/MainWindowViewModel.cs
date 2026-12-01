@@ -238,18 +238,6 @@ public partial class MainWindowViewModel :
             _ = _reportsPage.ActivateAsync();
     }
 
-    public void MarkDatabaseFailed(Exception error)
-    {
-        ArgumentNullException.ThrowIfNull(error);
-
-        _databaseErrorDetails = error.Message;
-
-        IsDatabaseReady = false;
-        IsDatabaseFailed = true;
-
-        OnPropertyChanged(nameof(DatabaseStatusMessage));
-    }
-
     partial void OnIsDatabaseReadyChanged(bool value)
     {
         OnPropertyChanged(nameof(IsDatabaseInitializing));

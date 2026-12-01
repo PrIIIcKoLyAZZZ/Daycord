@@ -30,46 +30,16 @@
         </Style>
 
         <Style Selector="Button.calendar-trigger">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground"
-                    Value="{DynamicResource Accent}" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="4" />
             <Setter Property="Padding" Value="5" />
             <Setter Property="MinHeight" Value="32" />
         </Style>
 
         <!-- Matches the discreet open action in Tasks. -->
-        <Style Selector="Button.quick-history-open">
-            <Setter Property="Opacity" Value="0" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="7" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Width" Value="30" />
-            <Setter Property="Height" Value="30" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
         <Style Selector="Border.quick-history-row:pointerover Button.quick-history-open,
                          Border.quick-history-row:focus-within Button.quick-history-open,
                          Button.quick-history-open:focus-visible">
             <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="Button.quick-history-open:pointerover,
-                         Button.quick-history-open:focus-visible">
-            <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
-        </Style>
-        <Style Selector="Button.quick-history-open:pointerover /template/ ContentPresenter#PART_ContentPresenter,
-                         Button.quick-history-open:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}" />
-        </Style>
-        <Style Selector="Button.quick-history-open:pointerover Path,
-                         Button.quick-history-open:focus-visible Path">
-            <Setter Property="Stroke" Value="{DynamicResource Accent}" />
         </Style>
         <Style Selector="Button.quick-history-open:disabled">
             <Setter Property="Opacity" Value="0" />
@@ -183,7 +153,7 @@
 
                                     <!-- Open Task Details -->
                                     <Button Grid.Column="5"
-                                            Classes="quick-history-open"
+                                            Classes="quick-history-open open-task-action"
                                             HorizontalAlignment="Right"
                                             VerticalAlignment="Center"
                                             ToolTip.Tip="{Binding $parent[ItemsControl].((vm:TerminalViewModel)DataContext).OpenDetailsLabel}"
@@ -198,7 +168,7 @@
                                               StrokeThickness="1.7"
                                               StrokeLineCap="Round"
                                               StrokeJoin="Round"
-                                              Data="M5,15 L15,5 M8,5 L15,5 L15,12" />
+                                              Data="{StaticResource OpenTaskIcon}" />
                                     </Button>
                                 </Grid>
                             </Border>
@@ -253,7 +223,7 @@
 
                         <Button x:Name="CalendarButton"
                                 Grid.Column="1"
-                                Classes="calendar-trigger"
+                                Classes="calendar-trigger calendar-picker-trigger"
                                 IsEnabled="{Binding CanEditForm}"
                                 ToolTip.Tip="{Binding DateLabel}"
                                 Click="OnCalendarButtonClick">
@@ -264,7 +234,7 @@
                                   Stroke="{DynamicResource Accent}"
                                   StrokeThickness="1.6"
                                   StrokeLineCap="Round"
-                                  Data="M3,5 L17,5 L17,18 L3,18 Z M6.5,2 L6.5,8 M13.5,2 L13.5,8 M3,9 L17,9" />
+                                  Data="{StaticResource CalendarPickerIcon}" />
                         </Button>
 
                         <!-- Shared calendar -->
