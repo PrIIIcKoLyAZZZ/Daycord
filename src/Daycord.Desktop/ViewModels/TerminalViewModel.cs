@@ -1,10 +1,12 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Daycord.Core.Application.Models;
 using Daycord.Core.Application.Services;
+using Daycord.Core.Domain.Entities;
 using Daycord.Desktop.Localization;
 using Daycord.Desktop.Navigation;
 using Daycord.Desktop.Settings;
@@ -24,6 +26,11 @@ public sealed partial class TerminalViewModel : ObservableObject, IDisposable
     private readonly INavigationService _navigation;
     private readonly IAppSettingsService _appSettings;
     private readonly CancellationTokenSource _sessionCancellation = new();
+
+    private readonly TaskCreationDates _creationDates = new();
+    private bool _updatingCalendarDate;
+    private bool _submissionCommitted;
+    private int _createdCount;
 
     private string? _formErrorKey;
     private string? _formErrorDetails;
@@ -88,18 +95,29 @@ public sealed partial class TerminalViewModel : ObservableObject, IDisposable
     public string NumberLabel => Text("QuickTaskNumberLabel");
     public string TitleLabel => Text("QuickTaskTitleLabel");
     public string TimeLabel => Text("QuickTaskTimeLabel");
-    public string DatePlaceholder => Text("QuickTaskToday");
+    public string DatePlaceholder => Text(_creationDates.IsExplicitlyEmpty
+        ? "CreateDateSelectionEmpty"
+        : "QuickTaskToday");
+    public bool HasMultipleDates => _creationDates.Count > 1;
+    public string DateSelectionSummary => HasMultipleDates
+        ? TaskCreationDates.Format(_localization, CalendarCulture, "CreateDateCount", _creationDates.Count)
+        : string.Empty;
     public string NumberPlaceholder => Text("QuickTaskNumberPlaceholder");
     public string TitlePlaceholder => Text("QuickTaskTitlePlaceholder");
     public string TimePlaceholder => Text("QuickTaskTimePlaceholder");
-    public string EnterHint => Text("QuickTaskEnterHint");
+    public string EnterHint => Text(HasMultipleDates ? "QuickTaskBatchEnterHint" : "QuickTaskEnterHint");
 
-    public string CreateButtonText => Text(
-        IsCreating ? "QuickTaskCreating" : "QuickTaskCreateAction");
+    public string CreateButtonText => IsCreating
+        ? Text("QuickTaskCreating")
+        : HasMultipleDates
+            ? TaskCreationDates.Format(_localization, CalendarCulture, "CreateTaskCount", _creationDates.Count)
+            : Text("QuickTaskCreateAction");
+    public string CreateButtonToolTip => $"{CreateButtonText}\n{EnterHint}";
 
-    public string CreatedMessage => WasTaskCreated
-        ? Text("QuickTaskCreated")
-        : string.Empty;
+    public string CreatedMessage => !WasTaskCreated ? string.Empty
+        : _createdCount > 1
+            ? TaskCreationDates.Format(_localization, CalendarCulture, "CreatedTaskCount", _createdCount)
+            : Text("QuickTaskCreated");
 
     public string FormErrorMessage
     {
@@ -119,13 +137,29 @@ public sealed partial class TerminalViewModel : ObservableObject, IDisposable
         }
     }
 
-    public DateTime CalendarAnchorDate =>
-        TryResolveDate(out var date)
-            ? date
-            : DateTime.Today;
+    public DateTime CalendarAnchorDate => _creationDates.LastSelected?.ToDateTime(TimeOnly.MinValue)
+        ?? (TryResolveDate(out var date) ? date : DateTime.Today);
+
+    public IReadOnlyList<DateOnly> CalendarDates => _creationDates.ForCalendar(
+        TryResolveDate(out var date) ? DateOnly.FromDateTime(date) : null);
+
+    public string CalendarSelectionHint(string modifier) =>
+        string.Format(CalendarCulture, Text("CreateDateSelectionHint"), modifier);
 
     public bool TryResolveDate(out DateTime date)
     {
+        if (_creationDates.IsExplicitlyEmpty)
+        {
+            date = default;
+            return false;
+        }
+
+        if (_creationDates.LastSelected is { } selected)
+        {
+            date = selected.ToDateTime(TimeOnly.MinValue);
+            return true;
+        }
+
         var value = DateInputText.Trim();
 
         if (value.Length == 0 ||
@@ -164,7 +198,7 @@ public sealed partial class TerminalViewModel : ObservableObject, IDisposable
                 out parsed))
         {
             date = parsed.Date;
-            return true;
+            return date != DateTime.MinValue;
         }
 
         date = default;
@@ -173,11 +207,44 @@ public sealed partial class TerminalViewModel : ObservableObject, IDisposable
 
     public void SelectCalendarDate(DateTime date)
     {
-        DateInputText = date.Date == DateTime.Today
-            ? string.Empty
-            : date.ToString(
-                "dd.MM.yyyy",
-                CultureInfo.InvariantCulture);
+        _creationDates.Reset();
+        UpdateCalendarDateText(DateOnly.FromDateTime(date));
+    }
+
+    public void ToggleCalendarDate(DateOnly date)
+    {
+        _creationDates.Toggle(date, TryResolveDate(out var current) ? DateOnly.FromDateTime(current) : null);
+        UpdateCalendarDateText(_creationDates.LastSelected);
+    }
+
+    private void UpdateCalendarDateText(DateOnly? date)
+    {
+        _updatingCalendarDate = true;
+        try
+        {
+            DateInputText = date is null || date == DateOnly.FromDateTime(DateTime.Today)
+                ? string.Empty
+                : date.Value.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
+        }
+        finally
+        {
+            _updatingCalendarDate = false;
+        }
+
+        ClearFeedback();
+        NotifyDateSelectionChanged();
+    }
+
+    private void NotifyDateSelectionChanged()
+    {
+        OnPropertyChanged(nameof(CalendarDates));
+        OnPropertyChanged(nameof(DatePlaceholder));
+        OnPropertyChanged(nameof(HasMultipleDates));
+        OnPropertyChanged(nameof(DateSelectionSummary));
+        OnPropertyChanged(nameof(CreateButtonText));
+        OnPropertyChanged(nameof(CreateButtonToolTip));
+        OnPropertyChanged(nameof(EnterHint));
+        CreateTaskCommand.NotifyCanExecuteChanged();
     }
 
     [RelayCommand(CanExecute = nameof(CanCreateTask))]
@@ -231,53 +298,77 @@ public sealed partial class TerminalViewModel : ObservableObject, IDisposable
             TaskNumber: TaskNumber,
             PlannedMinutes: plannedMinutes);
 
+        var dates = _creationDates.Snapshot();
+        var retainedDate = _creationDates.LastSelected;
         IsCreating = true;
         var succeeded = false;
 
         try
         {
-            var created = await _taskService.CreateAsync(
-                request,
-                _sessionCancellation.Token);
+            IReadOnlyList<TaskItem> created;
+            try
+            {
+                created = dates is { Count: > 1 }
+                    ? await _taskService.CreateBatchAsync(request, dates, _sessionCancellation.Token)
+                    : [await _taskService.CreateAsync(request, _sessionCancellation.Token)];
+            }
+            catch (OperationCanceledException) when (_sessionCancellation.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception ex)
+            {
+                if (!_disposed)
+                    SetFormError("QuickTaskCreateError", ex.Message);
+                return;
+            }
 
+            _submissionCommitted = true;
             if (_disposed)
                 return;
 
-            SessionTasks.Add(
-                new SessionTaskItemViewModel(
-                    created,
-                    plannedMinutes,
-                    _localization));
+            try
+            {
+                TaskNumber = string.Empty;
+                Title = string.Empty;
+                PlannedTimeInput = string.Empty;
+                if (created.Count > 1)
+                {
+                    var remainingDate = retainedDate ?? created[0].TaskDate!.Value;
+                    SelectCalendarDate(remainingDate.ToDateTime(TimeOnly.MinValue));
+                }
 
-            OnPropertyChanged(nameof(IsSessionEmpty));
+                _submissionCommitted = false;
+                _createdCount = created.Count;
+                WasTaskCreated = true;
 
-            // Preserve the date for successive tasks.
-            TaskNumber = string.Empty;
-            Title = string.Empty;
-            PlannedTimeInput = string.Empty;
+                foreach (var task in created)
+                    SessionTasks.Add(new SessionTaskItemViewModel(task, plannedMinutes, _localization));
 
-            WasTaskCreated = true;
-            succeeded = true;
-        }
-        catch (OperationCanceledException)
-            when (_sessionCancellation.IsCancellationRequested)
-        {
-            // The user left Quick Task.
-        }
-        catch (Exception ex) when (!_disposed)
-        {
-            SetFormError(
-                "QuickTaskCreateError",
-                ex.Message);
+                OnPropertyChanged(nameof(IsSessionEmpty));
+                succeeded = true;
+            }
+            catch (Exception ex)
+            {
+                Trace.WriteLine($"Quick Task refresh after commit failed: {ex}");
+            }
         }
         finally
         {
             if (!_disposed)
             {
                 IsCreating = false;
-
                 if (succeeded)
-                    TaskCreated?.Invoke(this, EventArgs.Empty);
+                {
+                    try
+                    {
+                        TaskCreated?.Invoke(this, EventArgs.Empty);
+                    }
+                    catch (Exception ex)
+                    {
+                        Trace.WriteLine($"Quick Task completion notification failed: {ex}");
+                    }
+                }
             }
         }
     }
@@ -304,7 +395,7 @@ public sealed partial class TerminalViewModel : ObservableObject, IDisposable
     }
 
     private bool CanCreateTask() =>
-        !_disposed && !IsCreating;
+        CanEditForm && !_submissionCommitted && !_creationDates.IsExplicitlyEmpty;
 
     private string Text(string key) =>
         _localization.GetString(key);
@@ -325,8 +416,15 @@ public sealed partial class TerminalViewModel : ObservableObject, IDisposable
         WasTaskCreated = false;
     }
 
-    partial void OnDateInputTextChanged(string value) =>
+    partial void OnDateInputTextChanged(string value)
+    {
+        if (_updatingCalendarDate)
+            return;
+
+        _creationDates.Reset();
         ClearFeedback();
+        NotifyDateSelectionChanged();
+    }
 
     partial void OnTaskNumberChanged(string value) =>
         ClearFeedback();
@@ -341,6 +439,7 @@ public sealed partial class TerminalViewModel : ObservableObject, IDisposable
     {
         OnPropertyChanged(nameof(CanEditForm));
         OnPropertyChanged(nameof(CreateButtonText));
+        OnPropertyChanged(nameof(CreateButtonToolTip));
 
         CreateTaskCommand.NotifyCanExecuteChanged();
     }
@@ -368,6 +467,8 @@ public sealed partial class TerminalViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(TitleLabel));
         OnPropertyChanged(nameof(TimeLabel));
         OnPropertyChanged(nameof(DatePlaceholder));
+        OnPropertyChanged(nameof(DateSelectionSummary));
+        OnPropertyChanged(nameof(CreateButtonToolTip));
         OnPropertyChanged(nameof(NumberPlaceholder));
         OnPropertyChanged(nameof(TitlePlaceholder));
         OnPropertyChanged(nameof(TimePlaceholder));

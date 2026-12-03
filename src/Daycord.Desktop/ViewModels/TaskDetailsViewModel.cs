@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
@@ -21,6 +22,10 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     ];
 
     private readonly TaskService _tasks;
+    private readonly TaskCreationDates _creationDates = new();
+    private bool _updatingCalendarDate;
+    private bool _creationCommitted;
+
     private readonly ILocalizationService _localization;
     private readonly INavigationService _navigation;
     private readonly IAppSettingsService _appSettings;
@@ -61,7 +66,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
         string.Empty, string.Empty, string.Empty, string.Empty);
 
     private EditorSnapshot _baseline = new(
-        string.Empty, string.Empty, string.Empty, string.Empty,
+        string.Empty, string.Empty, new EditorDateSnapshot(string.Empty, null), string.Empty,
         string.Empty, Guid.Empty, string.Empty);
 
     private PeriodSnapshot _periodBaseline = new(
@@ -238,7 +243,19 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
     public string Heading => Text(IsCreateMode ? "TaskDetailsCreateHeading" : "TaskDetailsHeading");
     public string BackLabel => Text("TaskDetailsBack");
-    public string SaveLabel => Text(IsCreateMode ? "TaskDetailsCreateAction" : "TaskDetailsSave");
+    public string SaveLabel => HasMultipleDates
+        ? TaskCreationDates.Format(_localization, DateCulture, "CreateTaskCount", _creationDates.Count)
+        : Text(IsCreateMode ? "TaskDetailsCreateAction" : "TaskDetailsSave");
+    public bool HasMultipleDates => IsCreateMode && _creationDates.Count > 1;
+    public string DateSelectionSummary => HasMultipleDates
+        ? TaskCreationDates.Format(_localization, DateCulture, "CreateDateCount", _creationDates.Count)
+        : string.Empty;
+
+    public IReadOnlyList<DateOnly> CalendarDates => _creationDates.ForCalendar(
+        TryGetTaskDate(out var date) ? date : null);
+
+    public string CalendarSelectionHint(string modifier) =>
+        string.Format(DateCulture, Text("CreateDateSelectionHint"), modifier);
     public string CancelLabel => Text("TaskDetailsCancel");
     public string NumberLabel => Text("TaskDetailsNumber");
     public string TitleLabel => Text("TaskDetailsTitle");
@@ -312,10 +329,10 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     public bool IsPeriodDateInputInvalid => !TryGetPeriodDate(out _);
     public bool IsWorkDateInputInvalid => !TryGetWorkDate(out _);
 
-    public DateTime CalendarAnchorDate =>
-        TryGetTaskDate(out var date) && date.HasValue
+    public DateTime CalendarAnchorDate => _creationDates.LastSelected?.ToDateTime(TimeOnly.MinValue)
+        ?? (TryGetTaskDate(out var date) && date.HasValue
             ? date.Value.ToDateTime(TimeOnly.MinValue)
-            : DateTime.Today;
+            : DateTime.Today);
 
     public DateTime PeriodCalendarAnchorDate =>
         TryGetPeriodDate(out var date)
@@ -521,6 +538,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
         try
         {
+            _creationDates.Reset();
             TaskNumber = number ?? string.Empty;
             Title = title;
 
@@ -543,18 +561,19 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
             _populating = false;
         }
 
-        OnPropertyChanged(nameof(IsDateInputInvalid));
-        OnPropertyChanged(nameof(CalendarAnchorDate));
+        NotifyTaskDateChanged();
     }
 
     private readonly record struct EditorSnapshot(
         string Number,
         string Title,
-        string Date,
+        EditorDateSnapshot Date,
         string ShortDescription,
         string Markdown,
         Guid StatusId,
         string PlannedTime);
+
+    private readonly record struct EditorDateSnapshot(string? RawText, string? CanonicalDates);
 
     private readonly record struct PeriodSnapshot(
         string Date,
@@ -569,13 +588,22 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     private EditorSnapshot CurrentSnapshot() => new(
         TaskNumber ?? string.Empty,
         Title ?? string.Empty,
-        DateInputText ?? string.Empty,
+        TaskDateSnapshot(),
         ShortDescription ?? string.Empty,
         DescriptionMarkdown ?? string.Empty,
         SelectedStatus?.Id ?? Guid.Empty,
         IsCreateMode
             ? PlannedTimeInput ?? string.Empty
             : _baseline.PlannedTime);
+
+    private EditorDateSnapshot TaskDateSnapshot()
+    {
+        if (!IsCreateMode || !TryGetTaskDate(out var date))
+            return new EditorDateSnapshot(DateInputText ?? string.Empty, null);
+
+        var dates = _creationDates.ForCalendar(date);
+        return new EditorDateSnapshot(null, string.Join(",", dates.Order().Select(day => day.DayNumber)));
+    }
 
     private PeriodSnapshot CurrentPeriodSnapshot() => new(
         PeriodDateInputText ?? string.Empty,
@@ -598,14 +626,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
     private void CaptureSavedState()
     {
-        _baseline = new EditorSnapshot(
-            TaskNumber ?? string.Empty,
-            Title ?? string.Empty,
-            DateInputText ?? string.Empty,
-            ShortDescription ?? string.Empty,
-            DescriptionMarkdown ?? string.Empty,
-            SelectedStatus?.Id ?? Guid.Empty,
-            PlannedTimeInput ?? string.Empty);
+        _baseline = CurrentSnapshot() with { PlannedTime = PlannedTimeInput ?? string.Empty };
     }
 
     private void OnEdited()
@@ -629,9 +650,23 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
     partial void OnDateInputTextChanged(string value)
     {
+        if (_updatingCalendarDate || _populating)
+            return;
+
+        _creationDates.Reset();
+        NotifyTaskDateChanged();
+        OnEdited();
+    }
+
+    private void NotifyTaskDateChanged()
+    {
         OnPropertyChanged(nameof(IsDateInputInvalid));
         OnPropertyChanged(nameof(CalendarAnchorDate));
-        OnEdited();
+        OnPropertyChanged(nameof(CalendarDates));
+        OnPropertyChanged(nameof(HasMultipleDates));
+        OnPropertyChanged(nameof(DateSelectionSummary));
+        OnPropertyChanged(nameof(SaveLabel));
+        OnPropertyChanged(nameof(SaveButtonText));
     }
 
     partial void OnIsDirtyChanged(bool value)
@@ -722,7 +757,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
         if (value.Length == 0)
             return true;
 
-        if (TryParseDate(value, out var parsed))
+        if (TryParseDate(value, out var parsed) && (!IsCreateMode || parsed != default))
         {
             date = parsed;
             return true;
@@ -759,19 +794,58 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
     public void SelectCalendarDate(DateTime date)
     {
-        if (CanEdit)
+        if (!CanEdit)
+            return;
+
+        if (!IsCreateMode)
         {
-            DateInputText = date.ToString(
-                "dd.MM.yyyy",
-                CultureInfo.InvariantCulture);
+            DateInputText = date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
+            return;
         }
+
+        _creationDates.Reset();
+        UpdateCalendarDateText(DateOnly.FromDateTime(date));
+    }
+
+    public void ToggleCalendarDate(DateOnly date)
+    {
+        if (!CanEdit || !IsCreateMode)
+            return;
+
+        _creationDates.Toggle(date, TryGetTaskDate(out var current) ? current : null);
+        UpdateCalendarDateText(_creationDates.LastSelected);
+    }
+
+    private void UpdateCalendarDateText(DateOnly? date)
+    {
+        _updatingCalendarDate = true;
+        try
+        {
+            DateInputText = date?.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) ?? string.Empty;
+        }
+        finally
+        {
+            _updatingCalendarDate = false;
+        }
+
+        NotifyTaskDateChanged();
+        OnEdited();
     }
 
     [RelayCommand]
     private void ClearDate()
     {
-        if (CanEdit)
+        if (!CanEdit)
+            return;
+
+        if (!IsCreateMode)
+        {
             DateInputText = string.Empty;
+            return;
+        }
+
+        _creationDates.Reset();
+        UpdateCalendarDateText(null);
     }
 
     public void SelectPeriodCalendarDate(DateTime date)
@@ -1563,6 +1637,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
     private bool CanSave() =>
         CanEdit &&
+        !_creationCommitted &&
         IsDirty &&
         !IsPeriodEditorOpen &&
         !IsDeletePeriodConfirmationOpen &&
@@ -1617,6 +1692,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
             }
         }
 
+        var dates = _creationDates.Snapshot();
         var token = _lifetime.Token;
         IsSaving = true;
         TaskItem? saved = null;
@@ -1634,7 +1710,12 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
                     TaskNumber: TaskNumber,
                     PlannedMinutes: minutes);
 
-                saved = await _tasks.CreateAsync(request, token);
+                if (dates is { Count: > 1 })
+                    await _tasks.CreateBatchAsync(request, dates, token);
+                else
+                    await _tasks.CreateAsync(request, token);
+
+                _creationCommitted = true;
             }
             else
             {
@@ -1651,23 +1732,20 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
                 saved = await _tasks.UpdateAsync(request, token);
             }
 
-            if (ShouldStop(token))
-                return;
+            if (saved is not null)
+            {
+                if (ShouldStop(token))
+                    return;
 
-            _taskId = saved.Id;
-            OnPropertyChanged(nameof(TaskId));
-
-            PopulateFromTask(
-                saved,
-                IsCreateMode
-                    ? PlannedDuration.Format(minutes ?? 0)
-                    : PlannedDuration.Format(TotalPlannedMinutes));
-
-            IsSaveSuccessful = true;
+                _taskId = saved.Id;
+                OnPropertyChanged(nameof(TaskId));
+                PopulateFromTask(saved, PlannedDuration.Format(TotalPlannedMinutes));
+                IsSaveSuccessful = true;
+            }
         }
         catch (OperationCanceledException)
             when (token.IsCancellationRequested) { }
-        catch (KeyNotFoundException)
+        catch (KeyNotFoundException) when (!IsCreateMode)
         {
             if (!_disposed)
             {
@@ -1699,7 +1777,20 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
                 IsSaving = false;
         }
 
-        if (saved is not null && !_disposed)
+        if (_creationCommitted && !_disposed)
+        {
+            try
+            {
+                IsDirty = false;
+                IsSaveSuccessful = true;
+                _navigation.CloseTask();
+            }
+            catch (Exception ex)
+            {
+                Trace.WriteLine($"Task Details refresh after commit failed: {ex}");
+            }
+        }
+        else if (saved is not null && !_disposed)
         {
             TaskSaved?.Invoke(
                 this,
@@ -1813,6 +1904,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
             nameof(Heading),
             nameof(BackLabel),
             nameof(SaveLabel),
+            nameof(DateSelectionSummary),
             nameof(CancelLabel),
             nameof(NumberLabel),
             nameof(TitleLabel),
