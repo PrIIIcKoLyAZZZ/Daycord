@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Daycord.Core.Domain.Entities;
 
@@ -9,8 +10,10 @@ namespace Daycord.Desktop.ViewModels;
 /// Presentation model for an individual planning period.
 /// Preserves the persisted identity of the period.
 /// </summary>
-public sealed class PlanningPeriodRowViewModel
+public sealed class PlanningPeriodRowViewModel : ObservableObject
 {
+    private bool _isActive;
+
     private readonly Action<PlanningPeriodRowViewModel>
         _editAction;
 
@@ -70,6 +73,12 @@ public sealed class PlanningPeriodRowViewModel
 
         DeleteCommand = new RelayCommand(
             () => _deleteAction(this));
+    }
+
+    public bool IsActive
+    {
+        get => _isActive;
+        set => SetProperty(ref _isActive, value);
     }
 
     public Guid Id { get; }

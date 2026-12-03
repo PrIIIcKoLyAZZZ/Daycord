@@ -54,6 +54,14 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     private Action? _pendingNavigation;
     private string? _errorKey;
     private string? _errorDetails;
+    private ErrorArea _errorArea;
+
+    private enum ErrorArea
+    {
+        Task,
+        Planning,
+        Work
+    }
 
     // DC-010: Unsaved drafts are independent for each WorkEntry.
     private readonly Dictionary<Guid, WorkEntrySnapshot> _workEntryDrafts = new();
@@ -169,7 +177,40 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
         IsPeriodDraftDirty ||
         HasPendingWorkEntryDrafts;
 
-    public bool HasError => _errorKey is not null;
+    public bool HasConfirmation =>
+        IsDiscardConfirmationOpen ||
+        IsDeletePeriodConfirmationOpen ||
+        IsDeleteWorkEntryConfirmationOpen;
+
+    public bool CanCloseTimeDrawer =>
+        CanEdit &&
+        !IsDeletePeriodConfirmationOpen && !IsDeleteWorkEntryConfirmationOpen;
+
+    public bool HasTaskError => _errorKey is not null && _errorArea == ErrorArea.Task &&
+        !HasTitleError && !HasStatusError && !HasTaskDateError && !HasInitialPlanError &&
+        !IsTaskNotFound;
+
+    public bool HasTitleError => _errorKey == "TaskDetailsTitleRequired";
+    public bool HasStatusError => _errorKey == "TaskDetailsStatusRequired";
+    public bool HasTaskDateError => _errorKey is "TaskDetailsDateInvalid" or "QuickTaskDateRequired";
+    public bool HasInitialPlanError => _errorKey == "QuickTaskInvalidTime";
+
+    public bool HasPeriodError => HasPeriodConfirmationError && !IsDeletePeriodConfirmationOpen;
+    public bool HasWorkError => HasWorkConfirmationError && !IsDeleteWorkEntryConfirmationOpen;
+    public bool HasPeriodConfirmationError => _errorKey is not null && _errorArea == ErrorArea.Planning;
+    public bool HasWorkConfirmationError => _errorKey is not null && _errorArea == ErrorArea.Work;
+
+    public bool HasEditorState => EditorStateText.Length > 0;
+
+    public string EditorStateText =>
+        HasPendingWorkEntryDrafts ? Text("TaskDetailsWorkDraftsBlockSave") :
+        IsPeriodEditorOpen || IsWorkEntryEditorOpen ? Text("TaskDetailsTimeEditorBlocksSave") :
+        IsDeletePeriodConfirmationOpen || IsDeleteWorkEntryConfirmationOpen
+            ? Text("TaskDetailsTimeDeleteBlocksSave") : string.Empty;
+
+    public bool IsMarkdownEmpty => string.IsNullOrWhiteSpace(DescriptionMarkdown);
+
+    public bool CanEditWorkEntryRows => CanSwitchWorkEntry;
 
     public bool CanEdit =>
         !_disposed &&
@@ -188,7 +229,6 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
         !IsCreateMode &&
         !IsPeriodEditorOpen &&
         !IsDeletePeriodConfirmationOpen &&
-        !IsWorkEntryEditorOpen &&
         !IsDeleteWorkEntryConfirmationOpen;
 
     public bool CanSavePeriod =>
@@ -202,7 +242,6 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     public bool CanManageWorkEntries =>
         CanEdit &&
         !IsCreateMode &&
-        !IsPeriodEditorOpen &&
         !IsDeletePeriodConfirmationOpen &&
         !IsWorkEntryEditorOpen &&
         !IsDeleteWorkEntryConfirmationOpen;
@@ -212,7 +251,6 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     private bool CanSwitchWorkEntry =>
         CanEdit &&
         !IsCreateMode &&
-        !IsPeriodEditorOpen &&
         !IsDeletePeriodConfirmationOpen &&
         !IsDeleteWorkEntryConfirmationOpen;
 
@@ -258,12 +296,27 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
         string.Format(DateCulture, Text("CreateDateSelectionHint"), modifier);
     public string CancelLabel => Text("TaskDetailsCancel");
     public string NumberLabel => Text("TaskDetailsNumber");
+    public string PropertiesLabel => Text("TaskDetailsProperties");
     public string TitleLabel => Text("TaskDetailsTitle");
+    public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? Text("TaskDetailsTitlePrompt") : Title;
+    public string TitleEditLabel => Text("TaskDetailsTitleEdit");
+    public string EditTitleAutomationLabel => $"{TitleEditLabel} · {DisplayTitle}";
+    public string FinishEditingLabel => Text("TaskDetailsFinishEditing");
+    public string RequiredTitleLabel => $"{TitleLabel} *";
+    public string RequiredStatusLabel => $"{StatusLabel} *";
+    public string OpenCalendarLabel => Text("TaskDetailsOpenCalendar");
+    public string BatchPlanHint => Text("TaskDetailsBatchPlanHint");
+    public string EmptyPreviewLabel => Text("TaskDetailsEmptyPreview");
+    public string MarkdownEditStatus => IsEditMode ? Text("TaskDetailsSelectedMode") : string.Empty;
+    public string MarkdownPreviewStatus => IsPreviewMode ? Text("TaskDetailsSelectedMode") : string.Empty;
+    public string DeleteRecordLabel => Text("TaskDetailsDeleteRecord");
+    public string EditingRecordLabel => Text("TaskDetailsEditingRecord");
+    public string RecordDraftLabel => Text("TaskDetailsRecordDraft");
     public string DateLabel => Text("TaskDetailsDate");
     public string StatusLabel => Text("TaskDetailsStatus");
     public string ShortDescriptionLabel => Text("TaskDetailsShortDescription");
     public string MarkdownLabel => Text("TaskDetailsMarkdown");
-    public string PlannedTimeLabel => Text("QuickTaskTimeLabel");
+    public string PlannedTimeLabel => Text("TaskDetailsInitialPlan");
     public string PlannedTimePlaceholder => Text("QuickTaskTimePlaceholder");
     public string PlannedTimeHint => Text("QuickTaskInvalidTime");
     public string EditLabel => Text("TaskDetailsEdit");
@@ -279,9 +332,15 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     public string DiscardLabel => Text("TaskDetailsDiscard");
     public string KeepEditingLabel => Text("TaskDetailsKeepEditing");
 
-    public string PeriodsLabel => Text("PlanningPeriods");
+    public string PeriodsLabel => Text("TaskDetailsPlanningHeading");
     public string AddPeriodLabel => Text("PlanningAddPeriod");
-    public string TotalPlannedLabel => Text("PlanningTotal");
+    public string TotalPlannedLabel => Text("TaskDetailsPlanTotal");
+
+    public string NoPlanningPeriodsLabel => Text("PlanningNoPeriods");
+    public string PlannedSummaryValue =>
+        TotalPlannedMinutes == 0 ? "0h" : PlannedDuration.Format(TotalPlannedMinutes);
+    public string PlannedSummaryLabel => $"{TotalPlannedLabel} · {PlannedSummaryValue} · {PeriodsLabel}";
+    public string ActualSummaryLabel => $"{TotalActualLabel} · {TotalActualText} · {WorkLogLabel}";
     public string PeriodEditorHeading => Text(IsEditingExistingPeriod ? "PlanningEditPeriod" : "PlanningAddPeriod");
     public string PeriodDateLabel => Text("PlanningDate");
     public string PeriodDurationLabel => Text("PlanningDuration");
@@ -290,7 +349,8 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     public string DeletePeriodMessage => Text("PlanningDeleteMessage");
     public string DeletePeriodLabel => Text("PlanningDeletePeriod");
 
-    public string WorkLogLabel => Text("WorkLogTitle");
+    public string WorkLogLabel => Text("TaskDetailsWorkHeading");
+    public string BackToPropertiesLabel => Text("TaskDetailsBackToProperties");
     public string WorkEntriesLabel => Text("WorkEntriesLabel");
 
     public string AddWorkEntryLabel =>
@@ -302,7 +362,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     public string WorkDurationLabel => Text("WorkDuration");
     public string WorkDescriptionLabel => Text("WorkDescription");
     public string WorkNoteLabel => Text("WorkNote");
-    public string TotalActualLabel => Text("WorkTotalActual");
+    public string TotalActualLabel => Text("TaskDetailsActualTotal");
     public string NoWorkEntriesLabel => Text("WorkNoEntries");
     public string SaveWorkEntryLabel => Text("WorkSaveEntry");
     public string WorkEntrySaveHint => Text("WorkSaveIndependentHint");
@@ -399,6 +459,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
             PopulateWorkEntries(entries);
 
+            IsPreviewMode = true;
             PopulateFromTask(
                 task,
                 PlannedDuration.Format(TotalPlannedMinutes));
@@ -640,9 +701,18 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     }
 
     partial void OnTaskNumberChanged(string value) => OnEdited();
-    partial void OnTitleChanged(string value) => OnEdited();
+    partial void OnTitleChanged(string value)
+    {
+        OnPropertyChanged(nameof(DisplayTitle));
+        OnPropertyChanged(nameof(EditTitleAutomationLabel));
+        OnEdited();
+    }
     partial void OnShortDescriptionChanged(string value) => OnEdited();
-    partial void OnDescriptionMarkdownChanged(string value) => OnEdited();
+    partial void OnDescriptionMarkdownChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsMarkdownEmpty));
+        OnEdited();
+    }
     partial void OnPlannedTimeInputChanged(string value) => OnEdited();
 
     partial void OnSelectedStatusChanged(
@@ -671,6 +741,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
     partial void OnIsDirtyChanged(bool value)
     {
+        NotifyEditorState();
         OnPropertyChanged(nameof(HasUnsavedChanges));
         SaveCommand.NotifyCanExecuteChanged();
     }
@@ -688,6 +759,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
     partial void OnIsWorkEntryDraftDirtyChanged(bool value)
     {
+        NotifyEditorState();
         OnPropertyChanged(nameof(HasPendingWorkEntryDrafts));
         OnPropertyChanged(nameof(HasUnsavedChanges));
         SaveCommand.NotifyCanExecuteChanged();
@@ -709,8 +781,14 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     partial void OnWorkNoteInputChanged(string value) =>
         OnWorkEntryDraftEdited();
 
-    partial void OnIsPreviewModeChanged(bool value) =>
+    partial void OnIsPreviewModeChanged(bool value)
+    {
         OnPropertyChanged(nameof(IsEditMode));
+        OnPropertyChanged(nameof(MarkdownEditStatus));
+        OnPropertyChanged(nameof(MarkdownPreviewStatus));
+    }
+
+    partial void OnIsSaveSuccessfulChanged(bool value) => NotifyEditorState();
 
     partial void OnIsSavingChanged(bool value)
     {
@@ -731,8 +809,20 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     partial void OnPeriodDurationInputChanged(string value) =>
         OnPeriodDraftEdited();
 
+    private void NotifyEditorState()
+    {
+        OnPropertyChanged(nameof(EditorStateText));
+        OnPropertyChanged(nameof(HasEditorState));
+    }
+
     private void NotifyEditState()
     {
+        NotifyEditorState();
+        OnPropertyChanged(nameof(HasConfirmation));
+        OnPropertyChanged(nameof(CanCloseTimeDrawer));
+        OnPropertyChanged(nameof(HasPeriodError));
+        OnPropertyChanged(nameof(HasWorkError));
+        OnPropertyChanged(nameof(CanEditWorkEntryRows));
         OnPropertyChanged(nameof(CanEdit));
         OnPropertyChanged(nameof(CanEditPlannedTime));
         OnPropertyChanged(nameof(CanManagePlanningPeriods));
@@ -832,22 +922,6 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
         OnEdited();
     }
 
-    [RelayCommand]
-    private void ClearDate()
-    {
-        if (!CanEdit)
-            return;
-
-        if (!IsCreateMode)
-        {
-            DateInputText = string.Empty;
-            return;
-        }
-
-        _creationDates.Reset();
-        UpdateCalendarDateText(null);
-    }
-
     public void SelectPeriodCalendarDate(DateTime date)
     {
         if (CanSavePeriod)
@@ -895,6 +969,8 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
         OnPropertyChanged(nameof(TotalPlannedMinutes));
         OnPropertyChanged(nameof(TotalPlannedText));
+        OnPropertyChanged(nameof(PlannedSummaryValue));
+        OnPropertyChanged(nameof(PlannedSummaryLabel));
         OnPropertyChanged(nameof(HasPlanningPeriods));
         OnPropertyChanged(nameof(HasNoPlanningPeriods));
         OnPropertyChanged(nameof(HasMultiplePlanningPeriods));
@@ -967,6 +1043,9 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
         _periodBaseline = CurrentPeriodSnapshot();
         IsPeriodDraftDirty = false;
         SetError(null);
+        foreach (var row in PlanningPeriods)
+            row.IsActive = row.Id == _editingPeriodId;
+
         IsPeriodEditorOpen = true;
 
         OnPropertyChanged(nameof(IsEditingExistingPeriod));
@@ -998,7 +1077,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
                 _periodInputMinutesPerDay,
                 out var minutes))
         {
-            SetError("PlanningValidationError");
+            SetError("PlanningValidationError", area: ErrorArea.Planning);
             return;
         }
 
@@ -1038,9 +1117,10 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
                 SetError(
                     saved
-                        ? "TaskDetailsLoadFailed"
+                        ? "TaskDetailsSaveRefreshFailed"
                         : "PlanningSaveFailed",
-                    ex.Message);
+                    ex.Message,
+                    ErrorArea.Planning);
             }
         }
         finally
@@ -1057,6 +1137,9 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
             !IsPeriodBusy &&
             IsPeriodEditorOpen)
         {
+            if (_errorArea == ErrorArea.Planning)
+                SetError(null);
+
             ClosePeriodEditor();
         }
     }
@@ -1065,6 +1148,9 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     {
         IsPeriodEditorOpen = false;
         _editingPeriodId = null;
+        foreach (var row in PlanningPeriods)
+            row.IsActive = false;
+
         IsPeriodDraftDirty = false;
 
         OnPropertyChanged(nameof(IsEditingExistingPeriod));
@@ -1080,6 +1166,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
             return;
         }
 
+        SetError(null);
         _periodPendingDeletionId = period.Id;
         IsDeletePeriodConfirmationOpen = true;
         NotifyEditState();
@@ -1135,9 +1222,10 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
             {
                 SetError(
                     deleted
-                        ? "TaskDetailsLoadFailed"
+                        ? "TaskDetailsDeleteRefreshFailed"
                         : "PlanningDeleteFailed",
-                    ex.Message);
+                    ex.Message,
+                    ErrorArea.Planning);
             }
         }
         finally
@@ -1182,6 +1270,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
         OnPropertyChanged(nameof(TotalActualMinutes));
         OnPropertyChanged(nameof(TotalActualText));
+        OnPropertyChanged(nameof(ActualSummaryLabel));
         OnPropertyChanged(nameof(HasWorkEntries));
         OnPropertyChanged(nameof(HasNoWorkEntries));
     }
@@ -1214,6 +1303,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     private void NotifyWorkEntryDraftState()
     {
         UpdateWorkEntryRowStates();
+        NotifyEditorState();
 
         OnPropertyChanged(nameof(HasPendingWorkEntryDrafts));
         OnPropertyChanged(nameof(HasUnsavedChanges));
@@ -1421,7 +1511,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
                 _workEntryInputMinutesPerDay,
                 out var minutes))
         {
-            SetError("WorkValidationError");
+            SetError("WorkValidationError", area: ErrorArea.Work);
             return;
         }
 
@@ -1480,10 +1570,10 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
         }
         catch (OperationCanceledException)
             when (token.IsCancellationRequested) { }
-        catch (KeyNotFoundException ex)
+        catch (KeyNotFoundException ex) when (!saved)
         {
             if (!_disposed)
-                SetError("WorkEntryNotFound", ex.Message);
+                SetError("WorkEntryNotFound", ex.Message, ErrorArea.Work);
         }
         catch (Exception ex)
         {
@@ -1494,9 +1584,10 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
                 SetError(
                     saved
-                        ? "TaskDetailsLoadFailed"
+                        ? "TaskDetailsSaveRefreshFailed"
                         : "WorkSaveFailed",
-                    ex.Message);
+                    ex.Message,
+                    ErrorArea.Work);
             }
         }
         finally
@@ -1515,6 +1606,9 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
         {
             return;
         }
+
+        if (_errorArea == ErrorArea.Work)
+            SetError(null);
 
         // Cancel discards only the currently selected draft.
         // Other drafts remain available.
@@ -1557,6 +1651,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
             return;
         }
 
+        SetError(null);
         _workEntryPendingDeletionId = entry.Id;
         IsDeleteWorkEntryConfirmationOpen = true;
     }
@@ -1610,10 +1705,10 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
         }
         catch (OperationCanceledException)
             when (token.IsCancellationRequested) { }
-        catch (KeyNotFoundException ex)
+        catch (KeyNotFoundException ex) when (!deleted)
         {
             if (!_disposed)
-                SetError("WorkEntryNotFound", ex.Message);
+                SetError("WorkEntryNotFound", ex.Message, ErrorArea.Work);
         }
         catch (Exception ex)
         {
@@ -1621,9 +1716,10 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
             {
                 SetError(
                     deleted
-                        ? "TaskDetailsLoadFailed"
+                        ? "TaskDetailsDeleteRefreshFailed"
                         : "WorkDeleteFailed",
-                    ex.Message);
+                    ex.Message,
+                    ErrorArea.Work);
             }
         }
         finally
@@ -1737,10 +1833,21 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
                 if (ShouldStop(token))
                     return;
 
-                _taskId = saved.Id;
-                OnPropertyChanged(nameof(TaskId));
-                PopulateFromTask(saved, PlannedDuration.Format(TotalPlannedMinutes));
-                IsSaveSuccessful = true;
+                // Update only the fields normalized by TaskService. Keep the current
+                // date text, Markdown editor and selection intact while rebasing the draft.
+                _populating = true;
+                try
+                {
+                    TaskNumber = saved.TaskNumber ?? string.Empty;
+                    Title = saved.Title;
+                    CaptureSavedState();
+                    IsDirty = false;
+                    IsSaveSuccessful = true;
+                }
+                finally
+                {
+                    _populating = false;
+                }
             }
         }
         catch (OperationCanceledException)
@@ -1792,12 +1899,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
         }
         else if (saved is not null && !_disposed)
         {
-            TaskSaved?.Invoke(
-                this,
-                new TaskDetailsSavedEventArgs(saved));
-
-            if (!_disposed)
-                _navigation.CloseTask();
+            TaskSaved?.Invoke(this, new TaskDetailsSavedEventArgs(saved));
         }
     }
 
@@ -1874,12 +1976,22 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
     private void SetError(
         string? key,
-        string? details = null)
+        string? details = null,
+        ErrorArea area = ErrorArea.Task)
     {
         _errorKey = key;
         _errorDetails = details;
+        _errorArea = area;
 
-        OnPropertyChanged(nameof(HasError));
+        OnPropertyChanged(nameof(HasTaskError));
+        OnPropertyChanged(nameof(HasTitleError));
+        OnPropertyChanged(nameof(HasStatusError));
+        OnPropertyChanged(nameof(HasTaskDateError));
+        OnPropertyChanged(nameof(HasInitialPlanError));
+        OnPropertyChanged(nameof(HasPeriodError));
+        OnPropertyChanged(nameof(HasWorkError));
+        OnPropertyChanged(nameof(HasPeriodConfirmationError));
+        OnPropertyChanged(nameof(HasWorkConfirmationError));
         OnPropertyChanged(nameof(ErrorMessage));
     }
 
@@ -1902,11 +2014,30 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
         [
             nameof(DateCulture),
             nameof(Heading),
+            nameof(DisplayTitle),
+            nameof(TitleEditLabel),
+            nameof(EditTitleAutomationLabel),
+            nameof(FinishEditingLabel),
+            nameof(RequiredTitleLabel),
+            nameof(RequiredStatusLabel),
+            nameof(OpenCalendarLabel),
+            nameof(BatchPlanHint),
+            nameof(EmptyPreviewLabel),
+            nameof(MarkdownEditStatus),
+            nameof(MarkdownPreviewStatus),
+            nameof(DeleteRecordLabel),
+            nameof(EditingRecordLabel),
+            nameof(RecordDraftLabel),
+            nameof(NoPlanningPeriodsLabel),
+            nameof(PlannedSummaryLabel),
+            nameof(ActualSummaryLabel),
+            nameof(EditorStateText),
             nameof(BackLabel),
             nameof(SaveLabel),
             nameof(DateSelectionSummary),
             nameof(CancelLabel),
             nameof(NumberLabel),
+            nameof(PropertiesLabel),
             nameof(TitleLabel),
             nameof(DateLabel),
             nameof(StatusLabel),
@@ -1927,6 +2058,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
             nameof(DeletePeriodMessage),
             nameof(DeletePeriodLabel),
             nameof(WorkLogLabel),
+            nameof(BackToPropertiesLabel),
             nameof(WorkEntriesLabel),
             nameof(AddWorkEntryLabel),
             nameof(WorkEditorHeading),

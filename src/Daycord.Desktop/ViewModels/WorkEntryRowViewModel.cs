@@ -53,40 +53,17 @@ public sealed class WorkEntryRowViewModel : ObservableObject
     public bool IsActive
     {
         get => _isActive;
-        set
-        {
-            if (SetProperty(ref _isActive, value))
-                OnPropertyChanged(nameof(DateText));
-        }
+        set => SetProperty(ref _isActive, value);
     }
 
     public bool HasUnsavedDraft
     {
         get => _hasUnsavedDraft;
-        set
-        {
-            if (SetProperty(ref _hasUnsavedDraft, value))
-                OnPropertyChanged(nameof(DateText));
-        }
+        set => SetProperty(ref _hasUnsavedDraft, value);
     }
 
-    public string DateText
-    {
-        get
-        {
-            var prefix = (IsActive, HasUnsavedDraft) switch
-            {
-                (true, true) => "› ✎ ",
-                (true, false) => "› ",
-                (false, true) => "✎ ",
-                _ => string.Empty
-            };
-
-            return prefix + WorkDate.ToString(
-                "dd.MM.yyyy",
-                CultureInfo.InvariantCulture);
-        }
-    }
+    public string DateText =>
+        WorkDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
 
     public string DurationText =>
         PlannedDuration.Format(ActualMinutes);

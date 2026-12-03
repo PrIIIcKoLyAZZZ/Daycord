@@ -7,775 +7,858 @@
              Background="{DynamicResource Background}">
 
     <UserControl.Styles>
-        <Style Selector="TextBox.details-input">
+        <Style Selector="Border.details-header-surface">
+            <Setter Property="Background" Value="{DynamicResource Surface}"/>
+            <Setter Property="Opacity" Value="0.87"/>
+            <Setter Property="BoxShadow" Value="0 4 10 -4 #40000000"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
+
+        <Style Selector="Button.details-quiet">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+
+        <Style Selector="Button.details-quiet, Button.details-rounded-focus">
+            <Setter Property="FocusAdorner">
+                <Template>
+                    <Border BorderThickness="1" CornerRadius="7"
+                            BorderBrush="{DynamicResource Accent}" IsHitTestVisible="False"/>
+                </Template>
+            </Setter>
+        </Style>
+
+        <Style Selector="Button.details-icon">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style Selector="Button.details-title-button">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style Selector="TextBox.details-input, ComboBox.details-input">
             <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="MinHeight" Value="38"/>
-        </Style>
-
-        <Style Selector="TextBox.details-input.invalid">
-            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-        </Style>
-
-        <Style Selector="ComboBox.details-status">
-            <Setter Property="Background" Value="{DynamicResource Surface}"/>
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Background}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="MinHeight" Value="38"/>
-            <Setter Property="FontSize" Value="12"/>
-        </Style>
-
-        <Style Selector="Button.details-action, Button.details-tab">
-            <Setter Property="Background" Value="{DynamicResource Surface}"/>
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Background}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Padding" Value="12,8"/>
             <Setter Property="MinHeight" Value="36"/>
-            <Setter Property="FontSize" Value="12"/>
         </Style>
 
-        <Style Selector="Button.details-tab.active">
-            <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}"/>
-            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+        <Style Selector="Border#PropertiesPanel TextBox.details-input,
+                         Border#PropertiesPanel ComboBox.details-input">
+            <Setter Property="Background" Value="{DynamicResource Background}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="8"/>
+        </Style>
+
+        <Style Selector="Border#PropertiesPanel TextBox.details-date-input">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="2,8,10,8"/>
+        </Style>
+
+        <Style Selector="Border#PropertiesPanel TextBox.details-input /template/ Border#PART_BorderElement,
+                         Border#PropertiesPanel ComboBox.details-input /template/ Border#Background">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.18"/>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.18"/>
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="Border#PropertiesPanel TextBox.details-input:pointerover:not(:disabled) /template/ Border#PART_BorderElement,
+                         Border#PropertiesPanel ComboBox.details-input:pointerover:not(:disabled) /template/ Border#Background">
+            <Setter Property="Background" Value="{DynamicResource Background}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SecondaryText}"/>
+        </Style>
+
+        <Style Selector="Border#PropertiesPanel TextBox.details-input:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource Background}"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+        </Style>
+
+        <Style Selector="Border#PropertiesPanel TextBox.details-input.invalid:not(:disabled) /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+        </Style>
+
+        <Style Selector="TextBox.details-title">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="MinHeight" Value="40"/>
+        </Style>
+
+        <Style Selector="ComboBox.details-input:focus-visible /template/ Border#HighlightBackground">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+        </Style>
+
+        <Style Selector="ComboBox.details-input:pressed:not(:disabled) /template/ Border#Background">
+            <Setter Property="Background" Value="{DynamicResource SidebarSelectedHoverBackground}"/>
+        </Style>
+
+        <Style Selector="Border#PropertiesPanel Button.task-action:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SidebarSelectedHoverBackground}"/>
+        </Style>
+
+        <Style Selector="Border#PropertiesPanel Button.task-action:disabled">
+            <Setter Property="Opacity" Value="0.5"/>
         </Style>
 
         <Style Selector="Button.details-primary">
-            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="16,8"/>
             <Setter Property="MinHeight" Value="36"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource OnAccentText}"/>
+        </Style>
+
+        <Style Selector="Button.details-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                         Button.details-primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Accent}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OnAccentText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource OnAccentText}"/>
+        </Style>
+
+        <Style Selector="Button.details-primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="0.9"/>
+        </Style>
+
+        <Style Selector="Button.details-summary">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="5,5,6,5"/>
+            <Setter Property="MinHeight" Value="48"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+
+        <Style Selector="Button.details-summary /template/ ContentPresenter#PART_ContentPresenter,
+                         Button.details-panel-icon-action /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.18"/>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.18"/>
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="Button.details-summary:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+        </Style>
+
+        <Style Selector="Button.details-panel-icon-action:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Background}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+        </Style>
+
+        <Style Selector="Button.details-panel-icon-action:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+
+        <Style Selector="Button.details-add-record:disabled">
+            <Setter Property="Opacity" Value="0"/>
+        </Style>
+
+        <Style Selector="Button.details-time-editor-action">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="4,6"/>
             <Setter Property="FontSize" Value="12"/>
         </Style>
 
-        <Style Selector="Border.work-entry-row">
-            <Setter Property="BorderBrush" Value="{DynamicResource SecondaryText}"/>
-            <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="Padding" Value="0,8"/>
+        <Style Selector="Button.details-summary:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter,
+                         Button.details-panel-icon-action:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SidebarSelectedHoverBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+        </Style>
+
+        <Style Selector="Path.details-panel-glyph">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Stroke" Value="{DynamicResource SecondaryText}"/>
+            <Setter Property="StrokeThickness" Value="1.6"/>
+            <Setter Property="StrokeLineCap" Value="Round"/>
+            <Setter Property="StrokeJoin" Value="Round"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Stroke" Duration="0:0:0.18"/>
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="Button.details-summary:pointerover:not(:disabled) Path.details-panel-glyph,
+                         Button.details-summary:focus-visible Path.details-panel-glyph,
+                         Button.details-panel-icon-action:pointerover:not(:disabled) Path.details-panel-glyph,
+                         Button.details-panel-icon-action:focus-visible Path.details-panel-glyph">
+            <Setter Property="Stroke" Value="{DynamicResource Accent}"/>
+        </Style>
+
+        <Style Selector="Path.details-summary-chevron">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Height" Value="10"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+        </Style>
+
+        <Style Selector="Border.details-time-row">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="3,0,0,0"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.18"/>
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="Border.details-time-row:pointerover">
+            <Setter Property="Background" Value="{DynamicResource Background}"/>
+        </Style>
+
+
+        <Style Selector="TextBlock.details-heading">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+
+        <Style Selector="TextBlock.details-caption">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style Selector="Border#PropertiesPanel TextBlock.details-caption">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <Style Selector="TextBlock.details-panel-heading">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryText}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style Selector="TextBlock.details-panel-label">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style Selector="TextBlock.details-summary-duration">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <Style Selector="TextBlock.details-panel-empty">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryText}"/>
+            <Setter Property="Margin" Value="2,4"/>
+        </Style>
+
+        <Style Selector="TextBlock.details-time-value">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+        </Style>
+
+        <Style Selector="TextBlock.details-row-state">
+            <Setter Property="Margin" Value="0,0,10,0"/>
+        </Style>
+
+        <Style Selector="TextBlock.details-error">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
 
         <Style Selector="Button.details-calendar">
-            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="Padding" Value="6"/>
-            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style Selector="Button.details-calendar Path.details-panel-glyph">
+            <Setter Property="Stroke" Value="{DynamicResource Accent}"/>
+        </Style>
+
+        <Style Selector="Button.details-calendar:pointerover:not(:disabled):not(:pressed) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}"/>
+        </Style>
+
+        <Style Selector="Border.details-panel-divider">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource SecondaryText}"/>
+            <Setter Property="Opacity" Value="0.18"/>
         </Style>
     </UserControl.Styles>
 
-    <!-- Root grid: all confirmation overlays cover the full viewport. -->
-    <Grid>
-
-        <Grid RowDefinitions="Auto,*,Auto"
-              Margin="20,18,20,22"
-              RowSpacing="12"
-              MaxWidth="980"
-              HorizontalAlignment="Stretch">
-
-            <!-- Header -->
-            <Grid Grid.Row="0"
-                  ColumnDefinitions="*,Auto"
-                  ColumnSpacing="8">
-
-                <StackPanel Grid.Column="0" Spacing="5">
-                    <TextBlock Text="{Binding Heading}"
-                               Foreground="{DynamicResource SecondaryText}"
-                               FontFamily="Menlo, Consolas, Courier New"
-                               FontSize="11"
-                               FontWeight="SemiBold"/>
-
-                    <Button Classes="details-action"
-                            HorizontalAlignment="Left"
-                            Content="{Binding BackLabel}"
-                            Command="{Binding BackCommand}"/>
-                </StackPanel>
-
-                <Button Grid.Column="1"
-                        Classes="details-primary primary-action"
-                        Classes.task-create="{Binding IsCreateMode}"
-                        VerticalAlignment="Bottom"
-                        Content="{Binding SaveButtonText}"
-                        Command="{Binding SaveCommand}"/>
-            </Grid>
-
-            <!-- Scrollable content -->
-            <ScrollViewer Grid.Row="1"
-                          HorizontalScrollBarVisibility="Disabled"
-                          VerticalScrollBarVisibility="Auto">
-
-                <StackPanel Spacing="15" Margin="0,4,4,6">
-
-                    <ProgressBar Height="2"
-                                 IsIndeterminate="True"
-                                 IsVisible="{Binding IsLoading}"
-                                 Foreground="{DynamicResource Accent}"/>
-
-                    <TextBlock IsVisible="{Binding IsLoading}"
-                               Text="{Binding LoadingMessage}"
-                               Foreground="{DynamicResource SecondaryText}"
-                               FontSize="12"/>
-
-                    <TextBlock IsVisible="{Binding IsTaskNotFound}"
-                               Text="{Binding NotFoundMessage}"
-                               Foreground="{DynamicResource Accent}"
-                               TextWrapping="Wrap"/>
-
-                    <TextBlock IsVisible="{Binding HasError}"
-                               Text="{Binding ErrorMessage}"
-                               Foreground="{DynamicResource Accent}"
-                               FontSize="12"
-                               TextWrapping="Wrap"/>
-
-                    <StackPanel Spacing="15"
-                                IsVisible="{Binding IsLoaded}">
-
-                        <!-- Number and title -->
-                        <Grid ColumnDefinitions="*,2*"
-                              ColumnSpacing="12">
-
-                            <StackPanel Grid.Column="0" Spacing="6">
-                                <TextBlock Text="{Binding NumberLabel}"
-                                           Foreground="{DynamicResource SecondaryText}"
-                                           FontSize="11"/>
-
-                                <TextBox Classes="details-input task-entry-field"
-                                         Text="{Binding TaskNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         IsEnabled="{Binding CanEdit}"/>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1" Spacing="6">
-                                <TextBlock Text="{Binding TitleLabel}"
-                                           Foreground="{DynamicResource SecondaryText}"
-                                           FontSize="11"/>
-
-                                <TextBox x:Name="TitleInput"
-                                         Classes="details-input task-entry-field"
-                                         Text="{Binding Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         IsEnabled="{Binding CanEdit}"/>
-                            </StackPanel>
-                        </Grid>
-
-                        <!-- Task date and status -->
-                        <Grid ColumnDefinitions="*,*"
-                              ColumnSpacing="12">
-
-                            <StackPanel Grid.Column="0" Spacing="6">
-                                <TextBlock Text="{Binding DateLabel}"
-                                           Foreground="{DynamicResource SecondaryText}"
-                                           FontSize="11"/>
-
-                                <Grid x:Name="DateSegment"
-                                      ColumnDefinitions="*,Auto,Auto">
-
-                                    <Border Grid.ColumnSpan="3"
-                                            Background="{DynamicResource Surface}"
-                                            BorderBrush="{DynamicResource Background}"
-                                            BorderThickness="1"
-                                            CornerRadius="6"/>
-
-                                    <TextBox x:Name="TaskDateInput"
-                                             Grid.Column="0"
-                                             Classes="details-input task-entry-field"
-                                             Classes.invalid="{Binding IsDateInputInvalid}"
-                                             Background="Transparent"
-                                             BorderThickness="0"
-                                             Text="{Binding DateInputText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             PlaceholderText="{Binding DatePlaceholder}"
-                                             IsEnabled="{Binding CanEdit}"
-                                             AcceptsReturn="False"
-                                             KeyDown="OnDateKeyDown"/>
-
-                                    <TextBlock Grid.Column="0"
-                                               Text="{Binding DateSelectionSummary}"
-                                               Background="{DynamicResource Surface}"
-                                               Foreground="{DynamicResource PrimaryText}"
-                                               FontSize="12"
-                                               Padding="10,0,0,0"
-                                               VerticalAlignment="Center"
-                                               IsHitTestVisible="False">
-                                        <TextBlock.IsVisible>
-                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                <Binding Path="HasMultipleDates" />
-                                                <Binding Path="!IsFocused" ElementName="TaskDateInput" />
-                                            </MultiBinding>
-                                        </TextBlock.IsVisible>
-                                    </TextBlock>
-
-                                    <Button Grid.Column="1"
-                                            Classes="details-calendar calendar-picker-trigger"
-                                            IsEnabled="{Binding CanEdit}"
-                                            Content="×"
-                                            Click="OnClearDateClick"/>
-
-                                    <Button Grid.Column="2"
-                                            Classes="details-calendar calendar-picker-trigger"
-                                            IsEnabled="{Binding CanEdit}"
-                                            Click="OnCalendarButtonClick">
-
-                                        <Path Width="17" Height="17"
-                                              Stretch="Uniform"
-                                              Stroke="{DynamicResource Accent}"
-                                              StrokeThickness="1.6"
-                                              StrokeLineCap="Round"
-                                              Data="{StaticResource CalendarPickerIcon}"/>
-                                    </Button>
-                                </Grid>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1" Spacing="6">
-                                <TextBlock Text="{Binding StatusLabel}"
-                                           Foreground="{DynamicResource SecondaryText}"
-                                           FontSize="11"/>
-
-                                <ComboBox Classes="details-status"
-                                          ItemsSource="{Binding StatusOptions}"
-                                          SelectedItem="{Binding SelectedStatus, Mode=TwoWay}"
-                                          IsEnabled="{Binding CanEdit}"
-                                          HorizontalAlignment="Stretch">
-
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:TaskDetailsStatusOption">
-                                            <TextBlock Text="{Binding Label}"/>
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                            </StackPanel>
-                        </Grid>
-
-                        <!-- Planned duration in Create mode -->
-                        <StackPanel Spacing="6"
-                                    IsVisible="{Binding IsCreateMode}">
-
-                            <TextBlock Text="{Binding PlannedTimeLabel}"
-                                       Foreground="{DynamicResource SecondaryText}"
-                                       FontSize="11"/>
-
-                            <TextBox Classes="details-input task-entry-field"
-                                     Width="190"
-                                     HorizontalAlignment="Left"
-                                     Text="{Binding PlannedTimeInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     PlaceholderText="{Binding PlannedTimePlaceholder}"
-                                     ToolTip.Tip="{Binding PlannedTimeHint}"
-                                     IsEnabled="{Binding CanEditPlannedTime}"
-                                     AcceptsReturn="False"/>
+    <Grid ClipToBounds="True">
+        <Grid GotFocus="OnWorkspaceGotFocus" IsEnabled="{Binding !IsDiscardConfirmationOpen}">
+            <Grid x:Name="Workspace" Background="{DynamicResource Background}" ColumnDefinitions="*,0" SizeChanged="OnWorkspaceSizeChanged">
+                <ScrollViewer x:Name="DocumentScroll" Grid.ColumnSpan="2" ScrollChanged="OnDocumentScrollChanged"
+                              Background="{DynamicResource Background}"
+                              HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="DocumentContent" Margin="18,66,18,76" Spacing="14">
+                        <StackPanel IsVisible="{Binding IsLoading}" Spacing="6">
+                            <ProgressBar Height="2" IsIndeterminate="True"/>
+                            <TextBlock Text="{Binding LoadingMessage}" Classes="details-caption"/>
                         </StackPanel>
-
-                        <!-- Planning Periods: unchanged independent section -->
-                        <Border IsVisible="{Binding !IsCreateMode}"
-                                Background="{DynamicResource Surface}"
-                                BorderBrush="{DynamicResource Background}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="14">
-
-                            <StackPanel Spacing="12">
-
-                                <Grid ColumnDefinitions="*,Auto"
-                                      ColumnSpacing="10">
-
-                                    <TextBlock Text="{Binding PeriodsLabel}"
-                                               Foreground="{DynamicResource PrimaryText}"
-                                               FontSize="12"
-                                               FontWeight="SemiBold"
-                                               VerticalAlignment="Center"/>
-
-                                    <StackPanel Grid.Column="1"
-                                                Orientation="Horizontal"
-                                                Spacing="8"
-                                                VerticalAlignment="Center">
-
-                                        <TextBlock Text="{Binding TotalPlannedLabel}"
-                                                   Foreground="{DynamicResource SecondaryText}"
-                                                   FontSize="11"/>
-
-                                        <TextBlock Text="{Binding TotalPlannedText}"
-                                                   Foreground="{DynamicResource Accent}"
-                                                   FontWeight="SemiBold"
-                                                   FontSize="12"/>
-                                    </StackPanel>
-                                </Grid>
-
-                                <Border Height="1"
-                                        Background="{DynamicResource SecondaryText}"
-                                        Opacity="0.2"/>
-
-                                <TextBlock IsVisible="{Binding HasNoPlanningPeriods}"
-                                           Text="{Binding TotalPlannedText}"
-                                           Foreground="{DynamicResource SecondaryText}"
-                                           FontSize="12"/>
-
-                                <ItemsControl IsVisible="{Binding HasPlanningPeriods}"
-                                              ItemsSource="{Binding PlanningPeriods}">
-
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:PlanningPeriodRowViewModel">
-                                            <Grid ColumnDefinitions="*,Auto,Auto,Auto"
-                                                  ColumnSpacing="10"
-                                                  Margin="0,3">
-
-                                                <TextBlock Grid.Column="0"
-                                                           Text="{Binding DateText}"
-                                                           Foreground="{DynamicResource PrimaryText}"
-                                                           FontSize="12"
-                                                           VerticalAlignment="Center"/>
-
-                                                <TextBlock Grid.Column="1"
-                                                           Text="{Binding DurationText}"
-                                                           Foreground="{DynamicResource PrimaryText}"
-                                                           FontSize="12"
-                                                           MinWidth="64"
-                                                           VerticalAlignment="Center"/>
-
-                                                <Button Grid.Column="2"
-                                                        Classes="details-action"
-                                                        Content="✎"
-                                                        Padding="9,5"
-                                                        MinHeight="30"
-                                                        Command="{Binding EditCommand}"/>
-
-                                                <Button Grid.Column="3"
-                                                        Classes="details-action"
-                                                        Content="×"
-                                                        Padding="9,5"
-                                                        MinHeight="30"
-                                                        Command="{Binding DeleteCommand}"/>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-
-                                <Button Classes="details-action"
-                                        HorizontalAlignment="Left"
-                                        IsVisible="{Binding !IsPeriodEditorOpen}"
-                                        IsEnabled="{Binding CanManagePlanningPeriods}"
-                                        Content="{Binding AddPeriodLabel}"
-                                        Command="{Binding AddPeriodCommand}"/>
-
-                                <Border IsVisible="{Binding IsPeriodEditorOpen}"
-                                        Background="{DynamicResource Background}"
-                                        BorderBrush="{DynamicResource Accent}"
-                                        BorderThickness="1"
-                                        CornerRadius="8"
-                                        Padding="12">
-
-                                    <StackPanel Spacing="10">
-                                        <TextBlock Text="{Binding PeriodEditorHeading}"
-                                                   Foreground="{DynamicResource PrimaryText}"
-                                                   FontWeight="SemiBold"
-                                                   FontSize="12"/>
-
-                                        <Grid ColumnDefinitions="*,*"
-                                              ColumnSpacing="10">
-
-                                            <StackPanel Grid.Column="0" Spacing="5">
-                                                <TextBlock Text="{Binding PeriodDateLabel}"
-                                                           Foreground="{DynamicResource SecondaryText}"
-                                                           FontSize="11"/>
-
-                                                <Grid x:Name="PeriodDateSegment"
-                                                      ColumnDefinitions="*,Auto">
-
-                                                    <Border Grid.ColumnSpan="2"
-                                                            Background="{DynamicResource Surface}"
-                                                            CornerRadius="6"/>
-
-                                                    <TextBox Grid.Column="0"
-                                                             Classes="details-input task-entry-field"
-                                                             Classes.invalid="{Binding IsPeriodDateInputInvalid}"
-                                                             Background="Transparent"
-                                                             BorderThickness="0"
-                                                             Text="{Binding PeriodDateInputText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                             IsEnabled="{Binding CanSavePeriod}"
-                                                             AcceptsReturn="False"
-                                                             KeyDown="OnPeriodDateKeyDown"/>
-
-                                                    <Button Grid.Column="1"
-                                                            Classes="details-calendar calendar-picker-trigger"
-                                                            IsEnabled="{Binding CanSavePeriod}"
-                                                            Click="OnPeriodCalendarButtonClick">
-
-                                                        <Path Width="17" Height="17"
-                                                              Stretch="Uniform"
-                                                              Stroke="{DynamicResource Accent}"
-                                                              StrokeThickness="1.6"
-                                                              StrokeLineCap="Round"
-                                                              Data="{StaticResource CalendarPickerIcon}"/>
-                                                    </Button>
-                                                </Grid>
-                                            </StackPanel>
-
-                                            <StackPanel Grid.Column="1" Spacing="5">
-                                                <TextBlock Text="{Binding PeriodDurationLabel}"
-                                                           Foreground="{DynamicResource SecondaryText}"
-                                                           FontSize="11"/>
-
-                                                <TextBox Classes="details-input task-entry-field"
-                                                         Text="{Binding PeriodDurationInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                         PlaceholderText="{Binding PlannedTimePlaceholder}"
-                                                         ToolTip.Tip="{Binding PlannedTimeHint}"
-                                                         IsEnabled="{Binding CanSavePeriod}"
-                                                         AcceptsReturn="False"/>
-                                            </StackPanel>
+                        <TextBlock IsVisible="{Binding IsTaskNotFound}"
+                                   Text="{Binding NotFoundMessage}" Classes="details-error"/>
+                        <TextBlock x:Name="TaskError" IsVisible="{Binding HasTaskError}"
+                                   Text="{Binding ErrorMessage}" Classes="details-error"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                        <TextBlock x:Name="TitleError" Classes="details-error" IsVisible="{Binding HasTitleError}"
+                                   Text="{Binding ErrorMessage}" AutomationProperties.LiveSetting="Polite"/>
+                        <StackPanel IsVisible="{Binding IsLoaded}" Spacing="18">
+                            <Border x:Name="InlineProperties" HorizontalAlignment="Left">
+                                <Border x:Name="PropertiesPanel" Width="200" CornerRadius="10"
+                                        Background="{DynamicResource Surface}" BoxShadow="0 4 10 -3 #38000000">
+                                    <Grid x:Name="PanelContent" RowDefinitions="Auto,*" RowSpacing="6" Margin="12,9,12,11">
+                                        <Grid x:Name="ModeHeader" IsVisible="False" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="5">
+                                            <Button x:Name="PropertiesBackButton" Theme="{StaticResource NavigationBackButton}"
+                                                    Width="30" Height="30" VerticalAlignment="Center"
+                                                    IsEnabled="{Binding CanEdit}" Click="OnReturnToProperties"
+                                                    AutomationProperties.Name="{Binding BackToPropertiesLabel}"
+                                                    ToolTip.Tip="{Binding BackToPropertiesLabel}"/>
+                                            <TextBlock x:Name="PlanningPanelTitle" Grid.Column="1" Classes="details-panel-heading"
+                                                       Text="{Binding PeriodsLabel}"/>
+                                            <TextBlock x:Name="WorkPanelTitle" Grid.Column="1" Classes="details-panel-heading"
+                                                       Text="{Binding WorkLogLabel}"/>
+                                            <Button x:Name="AddPeriodIconButton" Grid.Column="2" Classes="task-action details-quiet details-icon details-panel-icon-action details-add-record"
+                                                    IsEnabled="{Binding CanManagePlanningPeriods}"
+                                                    AutomationProperties.Name="{Binding AddPeriodLabel}" ToolTip.Tip="{Binding AddPeriodLabel}"
+                                                    Command="{Binding AddPeriodCommand}" Click="OnPeriodEditorRequested">
+                                                <Path Classes="details-panel-glyph" Stretch="Uniform" Data="{StaticResource AddRecordIcon}"/>
+                                            </Button>
+                                            <Button x:Name="AddWorkIconButton" Grid.Column="2" Classes="task-action details-quiet details-icon details-panel-icon-action details-add-record"
+                                                    IsEnabled="{Binding CanManageWorkEntries}"
+                                                    AutomationProperties.Name="{Binding AddWorkEntryLabel}" ToolTip.Tip="{Binding AddWorkEntryLabel}"
+                                                    Command="{Binding AddWorkEntryCommand}" Click="OnWorkEditorRequested">
+                                                <Path Classes="details-panel-glyph" Stretch="Uniform" Data="{StaticResource AddRecordIcon}"/>
+                                            </Button>
                                         </Grid>
-
-                                        <StackPanel Orientation="Horizontal"
-                                                    HorizontalAlignment="Right"
-                                                    Spacing="8">
-
-                                            <Button Classes="details-action"
-                                                    Content="{Binding CancelLabel}"
-                                                    Command="{Binding CancelPeriodCommand}"/>
-
-                                            <Button Classes="details-primary primary-action"
-                                                    Content="{Binding SavePeriodLabel}"
-                                                    Command="{Binding SavePeriodCommand}"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- DC-010: Actual Time / Work Log -->
-                        <Border IsVisible="{Binding !IsCreateMode}"
-                                Background="{DynamicResource Surface}"
-                                BorderBrush="{DynamicResource Background}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="14">
-
-                            <StackPanel Spacing="12">
-
-                                <Grid ColumnDefinitions="*,Auto"
-                                      ColumnSpacing="10">
-
-                                    <TextBlock Text="{Binding WorkLogLabel}"
-                                               FontSize="12"
-                                               FontWeight="SemiBold"
-                                               Foreground="{DynamicResource PrimaryText}"
-                                               VerticalAlignment="Center"/>
-
-                                    <StackPanel Grid.Column="1"
-                                                Orientation="Horizontal"
-                                                Spacing="8"
-                                                VerticalAlignment="Center">
-
-                                        <TextBlock Text="{Binding TotalActualLabel}"
-                                                   FontSize="11"
-                                                   Foreground="{DynamicResource SecondaryText}"/>
-
-                                        <TextBlock Text="{Binding TotalActualText}"
-                                                   FontSize="12"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource Accent}"/>
-                                    </StackPanel>
-                                </Grid>
-
-                                <Border Height="1"
-                                        Background="{DynamicResource SecondaryText}"
-                                        Opacity="0.2"/>
-
-                                <TextBlock IsVisible="{Binding HasNoWorkEntries}"
-                                           Text="{Binding NoWorkEntriesLabel}"
-                                           Foreground="{DynamicResource SecondaryText}"
-                                           FontSize="12"/>
-
-                                <!-- Persisted entries -->
-                                <StackPanel IsVisible="{Binding HasWorkEntries}"
-                                            Spacing="7">
-
-                                    <TextBlock Text="{Binding WorkEntriesLabel}"
-                                               FontSize="11"
-                                               FontWeight="SemiBold"
-                                               Foreground="{DynamicResource SecondaryText}"/>
-
-                                    <ItemsControl ItemsSource="{Binding WorkEntries}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:WorkEntryRowViewModel">
-
-                                                <Border Classes="work-entry-row">
+                                        <ScrollViewer x:Name="PanelScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" AllowAutoHide="False"
+                                                      HorizontalScrollBarVisibility="Disabled">
+                                            <StackPanel>
+                                                <StackPanel x:Name="PropertiesMode" Spacing="9">
+                                                    <TextBlock Classes="details-panel-heading" Text="{Binding PropertiesLabel}"/>
+                                                    <StackPanel Spacing="4">
+                                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="6,0,0,0">
+                                                            <Path Classes="details-panel-glyph" Data="{StaticResource NumberIcon}"/>
+                                                            <TextBlock Grid.Column="1" Classes="details-panel-label" Text="{Binding NumberLabel}"/>
+                                                        </Grid>
+                                                        <TextBox Classes="task-entry-field details-input"
+                                                                 AutomationProperties.Name="{Binding NumberLabel}"
+                                                                 Text="{Binding TaskNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                 IsEnabled="{Binding CanEdit}"/>
+                                                    </StackPanel>
                                                     <StackPanel Spacing="5">
-
-                                                        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto"
-                                                              ColumnSpacing="10">
-
-                                                            <TextBlock Grid.Column="0"
-                                                                       Text="{Binding DateText}"
-                                                                       FontSize="12"
-                                                                       Foreground="{DynamicResource PrimaryText}"
-                                                                       VerticalAlignment="Center"/>
-
-                                                            <TextBlock Grid.Column="1"
-                                                                       Text="{Binding DurationText}"
-                                                                       FontSize="12"
-                                                                       FontWeight="SemiBold"
-                                                                       Foreground="{DynamicResource Accent}"
-                                                                       VerticalAlignment="Center"/>
-
-                                                            <Button Grid.Column="3"
-                                                                    Classes="details-action"
-                                                                    Content="✎"
-                                                                    MinHeight="30"
-                                                                    Padding="9,5"
-                                                                    Command="{Binding EditCommand}"/>
-
-                                                            <Button Grid.Column="4"
-                                                                    Classes="details-action"
-                                                                    Content="×"
-                                                                    MinHeight="30"
-                                                                    Padding="9,5"
-                                                                    Command="{Binding DeleteCommand}"/>
+                                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="6,0,0,0">
+                                                            <Path Classes="details-panel-glyph" Data="{StaticResource StatusIcon}"/>
+                                                            <TextBlock Grid.Column="1" Classes="details-panel-label" Text="{Binding StatusLabel}"/>
                                                         </Grid>
 
-                                                        <TextBlock IsVisible="{Binding HasDescription}"
-                                                                   Text="{Binding DescriptionPreview}"
-                                                                   ToolTip.Tip="{Binding WorkDescription}"
-                                                                   Foreground="{DynamicResource PrimaryText}"
-                                                                   TextWrapping="Wrap"
-                                                                   FontSize="12"/>
+                                                        <ComboBox x:Name="StatusInput" Classes="task-entry-field details-input"
+                                                                  AutomationProperties.Name="{Binding StatusLabel}"
+                                                                  AutomationProperties.IsRequiredForForm="True"
+                                                                  ItemsSource="{Binding StatusOptions}"
+                                                                  SelectedItem="{Binding SelectedStatus, Mode=TwoWay}"
+                                                                  IsEnabled="{Binding CanEdit}"
+                                                                  HorizontalAlignment="Stretch">
 
-                                                        <TextBlock IsVisible="{Binding HasNote}"
-                                                                   Text="{Binding NotePreview}"
-                                                                   ToolTip.Tip="{Binding Note}"
-                                                                   Foreground="{DynamicResource SecondaryText}"
-                                                                   TextWrapping="Wrap"
-                                                                   FontSize="11"/>
+                                                            <ComboBox.ItemTemplate>
+                                                                <DataTemplate x:DataType="vm:TaskDetailsStatusOption">
+                                                                    <TextBlock Text="{Binding Label}"/>
+                                                                </DataTemplate>
+                                                            </ComboBox.ItemTemplate>
+                                                        </ComboBox>
+                                                        <TextBlock Classes="details-error" IsVisible="{Binding HasStatusError}"
+                                                                   Text="{Binding ErrorMessage}" AutomationProperties.LiveSetting="Polite"/>
                                                     </StackPanel>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
 
-                                <Button Classes="details-action"
-                                        HorizontalAlignment="Left"
-                                        IsVisible="{Binding !IsWorkEntryEditorOpen}"
-                                        IsEnabled="{Binding CanManageWorkEntries}"
-                                        Content="{Binding AddWorkEntryLabel}"
-                                        Command="{Binding AddWorkEntryCommand}"/>
+                                                    <StackPanel Spacing="5">
+                                                        <TextBlock Text="{Binding DateLabel}" Classes="details-panel-label"
+                                                                   Foreground="{DynamicResource SecondaryText}"/>
 
-                                <!-- Separate WorkEntry editor -->
-                                <Border IsVisible="{Binding IsWorkEntryEditorOpen}"
-                                        Background="{DynamicResource Background}"
-                                        BorderBrush="{DynamicResource Accent}"
-                                        BorderThickness="1"
-                                        CornerRadius="8"
-                                        Padding="12">
+                                                        <Grid x:Name="DateSegment"
+                                                              ColumnDefinitions="Auto,*">
+                                                            <Border Grid.ColumnSpan="2" CornerRadius="8" Background="{DynamicResource Background}"
+                                                                    IsHitTestVisible="False"/>
 
-                                    <StackPanel Spacing="10">
+                                                            <TextBox x:Name="TaskDateInput"
+                                                                     AutomationProperties.Name="{Binding DateLabel}"
+                                                                     Grid.Column="1"
+                                                                     Classes="details-input task-entry-field details-date-input"
+                                                                     Classes.invalid="{Binding IsDateInputInvalid}"
+                                                                     Text="{Binding DateInputText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                     PlaceholderText="{Binding DatePlaceholder}"
+                                                                     IsEnabled="{Binding CanEdit}"
+                                                                     AcceptsReturn="False"
+                                                                     KeyDown="OnDateKeyDown"/>
 
-                                        <TextBlock Text="{Binding WorkEditorHeading}"
-                                                   Foreground="{DynamicResource PrimaryText}"
-                                                   FontWeight="SemiBold"
-                                                   FontSize="12"/>
+                                                            <Button x:Name="TaskCalendarButton"
+                                                                    Classes="task-action details-calendar details-rounded-focus details-panel-icon-action"
+                                                                    IsEnabled="{Binding CanEdit}"
+                                                                    AutomationProperties.Name="{Binding OpenCalendarLabel}"
+                                                                    ToolTip.Tip="{Binding OpenCalendarLabel}"
+                                                                    Click="OnCalendarButtonClick">
 
-                                        <Grid ColumnDefinitions="*,*"
-                                              ColumnSpacing="10">
+                                                                <Path Classes="details-panel-glyph" Stretch="Uniform" Data="{StaticResource CalendarPickerIcon}"/>
+                                                            </Button>
+                                                        </Grid>
+                                                        <TextBlock Classes="details-error" IsVisible="{Binding HasTaskDateError}"
+                                                                   Text="{Binding ErrorMessage}" AutomationProperties.LiveSetting="Polite"/>
+                                                        <TextBlock IsVisible="{Binding HasMultipleDates}"
+                                                                   Text="{Binding DateSelectionSummary}"
+                                                                   TextWrapping="Wrap"
+                                                                   Classes="details-caption"/>
+                                                    </StackPanel>
 
-                                            <!-- Work date -->
-                                            <StackPanel Grid.Column="0" Spacing="5">
-                                                <TextBlock Text="{Binding WorkDateLabel}"
-                                                           Foreground="{DynamicResource SecondaryText}"
-                                                           FontSize="11"/>
+                                                    <StackPanel Spacing="6"
+                                                                IsVisible="{Binding IsCreateMode}">
 
-                                                <Grid x:Name="WorkDateSegment"
-                                                      ColumnDefinitions="*,Auto">
+                                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="6,0,0,0">
+                                                            <Grid Width="16" Height="16" VerticalAlignment="Center">
+                                                                <Path Classes="details-panel-glyph" Data="{StaticResource ClockFaceIcon}"/>
+                                                                <Path Classes="details-panel-glyph" Data="{StaticResource ClockHandsIcon}"/>
+                                                            </Grid>
+                                                            <TextBlock Grid.Column="1" Classes="details-panel-label" Text="{Binding PlannedTimeLabel}"/>
+                                                        </Grid>
 
-                                                    <Border Grid.ColumnSpan="2"
-                                                            Background="{DynamicResource Surface}"
-                                                            CornerRadius="6"/>
+                                                        <TextBox x:Name="InitialPlanInput" Classes="details-input task-entry-field"
+                                                                 AutomationProperties.Name="{Binding PlannedTimeLabel}"
+                                                                 Text="{Binding PlannedTimeInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                 PlaceholderText="{Binding PlannedTimePlaceholder}"
+                                                                 ToolTip.Tip="{Binding PlannedTimeHint}"
+                                                                 IsEnabled="{Binding CanEditPlannedTime}"
+                                                                 AcceptsReturn="False"/>
+                                                        <TextBlock Classes="details-error" IsVisible="{Binding HasInitialPlanError}"
+                                                                   Text="{Binding ErrorMessage}" AutomationProperties.LiveSetting="Polite"/>
+                                                        <TextBlock IsVisible="{Binding HasMultipleDates}"
+                                                                   Text="{Binding BatchPlanHint}"
+                                                                   Classes="details-caption"
+                                                                   TextWrapping="Wrap"/>
+                                                    </StackPanel>
 
-                                                    <TextBox Grid.Column="0"
-                                                             Classes="details-input task-entry-field"
-                                                             Classes.invalid="{Binding IsWorkDateInputInvalid}"
-                                                             Background="Transparent"
-                                                             BorderThickness="0"
-                                                             Text="{Binding WorkDateInputText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                             IsEnabled="{Binding CanSaveWorkEntry}"
-                                                             AcceptsReturn="False"
-                                                             KeyDown="OnWorkDateKeyDown"/>
+                                                    <StackPanel IsVisible="{Binding !IsCreateMode}" Spacing="6">
+                                                        <Border Classes="details-panel-divider"/>
+                                                        <Button x:Name="PlanSummaryButton" Classes="task-action details-rounded-focus details-summary"
+                                                                AutomationProperties.Name="{Binding PlannedSummaryLabel}"
+                                                                Click="OnGoToPlanning">
+                                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                                                                <Grid Width="16" Height="16" VerticalAlignment="Center">
+                                                                    <Path Classes="details-panel-glyph" Data="{StaticResource ClockFaceIcon}"/>
+                                                                    <Path x:Name="PlanSummaryHands" Classes="details-panel-glyph"
+                                                                          Data="{StaticResource ClockHandsIcon}"/>
+                                                                </Grid>
+                                                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                                    <TextBlock Classes="details-panel-label" Text="{Binding TotalPlannedLabel}"/>
+                                                                    <TextBlock Classes="details-summary-duration" Text="{Binding PlannedSummaryValue}"/>
+                                                                </StackPanel>
+                                                                <Path x:Name="PlanSummaryChevron" Grid.Column="2" Classes="details-panel-glyph details-summary-chevron"
+                                                                      Data="{StaticResource CalendarNextMonthIcon}"/>
+                                                            </Grid>
+                                                        </Button>
+                                                        <Button x:Name="WorkSummaryButton" Classes="task-action details-rounded-focus details-summary"
+                                                                AutomationProperties.Name="{Binding ActualSummaryLabel}"
+                                                                Click="OnGoToWorkLog">
+                                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                                                                <Grid Width="16" Height="16" VerticalAlignment="Center">
+                                                                    <Path Classes="details-panel-glyph" Data="{StaticResource StopwatchFaceIcon}"/>
+                                                                    <Path x:Name="WorkSummaryHand" Classes="details-panel-glyph"
+                                                                          Data="{StaticResource StopwatchHandIcon}" RenderTransformOrigin="50%,56.25%"/>
+                                                                </Grid>
+                                                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                                    <TextBlock Classes="details-panel-label" Text="{Binding TotalActualLabel}"/>
+                                                                    <TextBlock Classes="details-summary-duration" Text="{Binding TotalActualText}"/>
+                                                                </StackPanel>
+                                                                <Path x:Name="WorkSummaryChevron" Grid.Column="2" Classes="details-panel-glyph details-summary-chevron"
+                                                                      Data="{StaticResource CalendarNextMonthIcon}"/>
+                                                            </Grid>
+                                                        </Button>
+                                                        <Border Classes="details-panel-divider"/>
+                                                    </StackPanel>
+                                                    <StackPanel Spacing="4">
+                                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="6,0,0,0">
+                                                            <Path Classes="details-panel-glyph" Data="{StaticResource TextLinesIcon}"/>
+                                                            <TextBlock Grid.Column="1" Classes="details-panel-label" Text="{Binding ShortDescriptionLabel}"/>
+                                                        </Grid>
+                                                        <TextBox Classes="task-entry-field details-input" Height="92"
+                                                                 AutomationProperties.Name="{Binding ShortDescriptionLabel}"
+                                                                 Text="{Binding ShortDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                 AcceptsReturn="True" TextWrapping="Wrap"
+                                                                 ScrollViewer.VerticalScrollBarVisibility="Auto" IsEnabled="{Binding CanEdit}"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <StackPanel x:Name="PeriodMode" IsVisible="False" Spacing="8">
+                                                    <ProgressBar IsVisible="{Binding IsPeriodBusy}" IsIndeterminate="True" Height="2"/>
+                                                    <TextBlock x:Name="PeriodError" Classes="details-error" IsVisible="{Binding HasPeriodError}"
+                                                               Text="{Binding ErrorMessage}"
+                                                               AutomationProperties.LiveSetting="Polite"/>
+                                                    <Border IsVisible="{Binding IsDeletePeriodConfirmationOpen}"
+                                                            Background="{DynamicResource SidebarSelectedBackground}" CornerRadius="8" Padding="10">
+                                                        <StackPanel Spacing="8">
+                                                            <TextBlock Text="{Binding DeletePeriodMessage}" TextWrapping="Wrap"/>
+                                                            <TextBlock Classes="details-error" IsVisible="{Binding HasPeriodConfirmationError}"
+                                                                       Text="{Binding ErrorMessage}" AutomationProperties.LiveSetting="Polite"/>
+                                                            <WrapPanel HorizontalAlignment="Right" ItemSpacing="6">
+                                                                <Button x:Name="PeriodDeleteCancelButton" Classes="task-action"
+                                                                        IsEnabled="{Binding !IsPeriodBusy}"
+                                                                        Content="{Binding CancelLabel}" Command="{Binding CancelDeletePeriodCommand}"/>
+                                                                <Button Classes="task-action" Content="{Binding DeleteRecordLabel}"
+                                                                        Command="{Binding ConfirmDeletePeriodCommand}"/>
+                                                            </WrapPanel>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <StackPanel Spacing="8" IsVisible="{Binding IsPeriodEditorOpen}"
+                                                                IsEnabled="{Binding !IsPeriodBusy}">
+                                                        <StackPanel Spacing="7">
 
-                                                    <Button Grid.Column="1"
-                                                            Classes="details-calendar calendar-picker-trigger"
-                                                            IsEnabled="{Binding CanSaveWorkEntry}"
-                                                            Click="OnWorkCalendarButtonClick">
+                                                            <StackPanel Spacing="4">
+                                                                <TextBlock Text="{Binding PeriodDateLabel}" Classes="details-panel-label"/>
 
-                                                        <Path Width="17" Height="17"
-                                                              Stretch="Uniform"
-                                                              Stroke="{DynamicResource Accent}"
-                                                              StrokeThickness="1.6"
-                                                              StrokeLineCap="Round"
-                                                              Data="{StaticResource CalendarPickerIcon}"/>
-                                                    </Button>
-                                                </Grid>
+                                                                <Grid x:Name="PeriodDateSegment"
+                                                                      ColumnDefinitions="Auto,*">
+                                                                    <Border Grid.ColumnSpan="2" CornerRadius="8" Background="{DynamicResource Background}"
+                                                                            IsHitTestVisible="False"/>
+
+                                                                    <TextBox x:Name="PeriodDateInput"
+                                                                             AutomationProperties.Name="{Binding PeriodDateLabel}"
+                                                                             Grid.Column="1"
+                                                                             Classes="details-input task-entry-field details-date-input"
+                                                                             Classes.invalid="{Binding IsPeriodDateInputInvalid}"
+                                                                             Text="{Binding PeriodDateInputText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                             IsEnabled="{Binding CanSavePeriod}"
+                                                                             AcceptsReturn="False"
+                                                                             KeyDown="OnPeriodDateKeyDown"/>
+
+                                                                    <Button x:Name="PeriodCalendarButton"
+                                                                            Classes="task-action details-calendar details-rounded-focus details-panel-icon-action"
+                                                                            IsEnabled="{Binding CanSavePeriod}"
+                                                                            AutomationProperties.Name="{Binding OpenCalendarLabel}"
+                                                                            ToolTip.Tip="{Binding OpenCalendarLabel}"
+                                                                            Click="OnPeriodCalendarButtonClick">
+
+                                                                        <Path Classes="details-panel-glyph" Stretch="Uniform" Data="{StaticResource CalendarPickerIcon}"/>
+                                                                    </Button>
+                                                                </Grid>
+                                                            </StackPanel>
+
+                                                            <StackPanel Spacing="4">
+                                                                <TextBlock Text="{Binding PeriodDurationLabel}" Classes="details-panel-label"/>
+
+                                                                <TextBox Classes="details-input task-entry-field"
+                                                                         AutomationProperties.Name="{Binding PeriodDurationLabel}"
+                                                                         Text="{Binding PeriodDurationInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                         PlaceholderText="{Binding PlannedTimePlaceholder}"
+                                                                         ToolTip.Tip="{Binding PlannedTimeHint}"
+                                                                         IsEnabled="{Binding CanSavePeriod}"
+                                                                         AcceptsReturn="False"/>
+                                                            </StackPanel>
+                                                        </StackPanel>
+
+                                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                                                            <Button Classes="task-action details-quiet details-time-editor-action"
+                                                                    Content="{Binding CancelLabel}" Command="{Binding CancelPeriodCommand}"/>
+                                                            <Button Grid.Column="1" Classes="compact-primary-action primary-action details-time-editor-action"
+                                                                    Content="{Binding SavePeriodLabel}" Command="{Binding SavePeriodCommand}"/>
+                                                        </Grid>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding NoPlanningPeriodsLabel}" Classes="details-caption details-panel-empty">
+                                                        <TextBlock.IsVisible>
+                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                <Binding Path="HasNoPlanningPeriods"/>
+                                                                <Binding Path="!IsPeriodEditorOpen"/>
+                                                            </MultiBinding>
+                                                        </TextBlock.IsVisible>
+                                                    </TextBlock>
+                                                    <ItemsControl ItemsSource="{Binding PlanningPeriods}" IsVisible="{Binding !IsPeriodEditorOpen}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <StackPanel Spacing="4"/>
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:PlanningPeriodRowViewModel">
+                                                                <Border Classes="details-time-row">
+                                                                    <StackPanel Spacing="4">
+                                                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                                                                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                                                                <TextBlock Text="{Binding DateText}" Classes="work-entry-number details-time-value" TextWrapping="Wrap"/>
+                                                                                <TextBlock Text="{Binding DurationText}" Classes="work-entry-duration details-time-value" TextWrapping="Wrap"/>
+                                                                            </StackPanel>
+                                                                            <Button Grid.Column="1" Classes="task-action details-quiet details-icon details-panel-icon-action"
+                                                                                    AutomationProperties.Name="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).EditLabel}"
+                                                                                    ToolTip.Tip="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).EditLabel}"
+                                                                                    IsEnabled="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).CanManagePlanningPeriods}"
+                                                                                    Click="OnPeriodEditorRequested"
+                                                                                    Command="{Binding EditCommand}">
+                                                                                    <Path Classes="details-panel-glyph" Stretch="Uniform" Data="{StaticResource EditRecordIcon}"/>
+                                                                            </Button>
+                                                                            <Button Grid.Column="2" Classes="task-action details-quiet details-icon details-panel-icon-action"
+                                                                                    AutomationProperties.Name="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).DeleteRecordLabel}"
+                                                                                    ToolTip.Tip="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).DeleteRecordLabel}"
+                                                                                    IsEnabled="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).CanManagePlanningPeriods}"
+                                                                                    Command="{Binding DeleteCommand}">
+                                                                                    <Path Classes="details-panel-glyph" Stretch="Uniform" Data="{StaticResource DeleteRecordIcon}"/>
+                                                                            </Button>
+                                                                        </Grid>
+                                                                    </StackPanel>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                                <StackPanel x:Name="WorkMode" IsVisible="False" Spacing="8">
+                                                    <ProgressBar IsVisible="{Binding IsWorkEntryBusy}" IsIndeterminate="True" Height="2"/>
+                                                    <TextBlock x:Name="WorkError" Classes="details-error" IsVisible="{Binding HasWorkError}"
+                                                               Text="{Binding ErrorMessage}"
+                                                               AutomationProperties.LiveSetting="Polite"/>
+                                                    <Border IsVisible="{Binding IsDeleteWorkEntryConfirmationOpen}"
+                                                            Background="{DynamicResource SidebarSelectedBackground}" CornerRadius="8" Padding="10">
+                                                        <StackPanel Spacing="8">
+                                                            <TextBlock Text="{Binding DeleteWorkEntryMessage}" TextWrapping="Wrap"/>
+                                                            <TextBlock Classes="details-error" IsVisible="{Binding HasWorkConfirmationError}"
+                                                                       Text="{Binding ErrorMessage}" AutomationProperties.LiveSetting="Polite"/>
+                                                            <WrapPanel HorizontalAlignment="Right" ItemSpacing="6">
+                                                                <Button x:Name="WorkDeleteCancelButton" Classes="task-action"
+                                                                        IsEnabled="{Binding !IsWorkEntryBusy}"
+                                                                        Content="{Binding CancelLabel}" Command="{Binding CancelDeleteWorkEntryCommand}"/>
+                                                                <Button Classes="task-action" Content="{Binding DeleteRecordLabel}"
+                                                                        Command="{Binding ConfirmDeleteWorkEntryCommand}"/>
+                                                            </WrapPanel>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <StackPanel Spacing="8" IsVisible="{Binding IsWorkEntryEditorOpen}"
+                                                                IsEnabled="{Binding !IsWorkEntryBusy}">
+                                                        <StackPanel Spacing="7">
+
+                                                            <!-- Work date -->
+                                                            <StackPanel Spacing="4">
+                                                                <TextBlock Text="{Binding WorkDateLabel}" Classes="details-panel-label"/>
+
+                                                                <Grid x:Name="WorkDateSegment"
+                                                                      ColumnDefinitions="Auto,*">
+                                                                    <Border Grid.ColumnSpan="2" CornerRadius="8" Background="{DynamicResource Background}"
+                                                                            IsHitTestVisible="False"/>
+
+                                                                    <TextBox x:Name="WorkDateInput"
+                                                                             AutomationProperties.Name="{Binding WorkDateLabel}"
+                                                                             Grid.Column="1"
+                                                                             Classes="details-input task-entry-field details-date-input"
+                                                                             Classes.invalid="{Binding IsWorkDateInputInvalid}"
+                                                                             Text="{Binding WorkDateInputText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                             IsEnabled="{Binding CanSaveWorkEntry}"
+                                                                             AcceptsReturn="False"
+                                                                             KeyDown="OnWorkDateKeyDown"/>
+
+                                                                    <Button x:Name="WorkCalendarButton"
+                                                                            Classes="task-action details-calendar details-rounded-focus details-panel-icon-action"
+                                                                            IsEnabled="{Binding CanSaveWorkEntry}"
+                                                                            AutomationProperties.Name="{Binding OpenCalendarLabel}"
+                                                                            ToolTip.Tip="{Binding OpenCalendarLabel}"
+                                                                            Click="OnWorkCalendarButtonClick">
+
+                                                                        <Path Classes="details-panel-glyph" Stretch="Uniform" Data="{StaticResource CalendarPickerIcon}"/>
+                                                                    </Button>
+                                                                </Grid>
+                                                            </StackPanel>
+
+                                                            <!-- Actual duration -->
+                                                            <StackPanel Spacing="4">
+                                                                <TextBlock Text="{Binding WorkDurationLabel}" Classes="details-panel-label"/>
+
+                                                                <TextBox Classes="details-input task-entry-field"
+                                                                         AutomationProperties.Name="{Binding WorkDurationLabel}"
+                                                                         Text="{Binding WorkDurationInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                         PlaceholderText="{Binding PlannedTimePlaceholder}"
+                                                                         ToolTip.Tip="{Binding PlannedTimeHint}"
+                                                                         IsEnabled="{Binding CanSaveWorkEntry}"
+                                                                         AcceptsReturn="False"/>
+                                                            </StackPanel>
+                                                        </StackPanel>
+
+                                                        <!-- Work description -->
+                                                        <StackPanel Spacing="5">
+                                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                                                <Path Classes="details-panel-glyph" Data="{StaticResource TextDocumentIcon}"/>
+                                                                <TextBlock Grid.Column="1" Classes="details-panel-label" Text="{Binding WorkDescriptionLabel}"/>
+                                                            </Grid>
+
+                                                            <TextBox Classes="details-input task-entry-field"
+                                                                     AutomationProperties.Name="{Binding WorkDescriptionLabel}"
+                                                                     Text="{Binding WorkDescriptionInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                     AcceptsReturn="True"
+                                                                     TextWrapping="Wrap"
+                                                                     MinHeight="75"
+                                                                     MaxHeight="190"
+                                                                     IsEnabled="{Binding CanSaveWorkEntry}"/>
+                                                        </StackPanel>
+
+                                                        <!-- Optional note -->
+                                                        <StackPanel Spacing="5">
+                                                            <TextBlock Text="{Binding WorkNoteLabel}" Classes="details-panel-label"/>
+
+                                                            <TextBox Classes="details-input task-entry-field"
+                                                                     AutomationProperties.Name="{Binding WorkNoteLabel}"
+                                                                     Text="{Binding WorkNoteInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                     AcceptsReturn="True"
+                                                                     TextWrapping="Wrap"
+                                                                     MinHeight="38"
+                                                                     MaxHeight="110"
+                                                                     IsEnabled="{Binding CanSaveWorkEntry}"/>
+                                                        </StackPanel>
+
+
+                                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                                                            <Button Classes="task-action details-quiet details-time-editor-action"
+                                                                    Content="{Binding CancelLabel}" Command="{Binding CancelWorkEntryCommand}"/>
+                                                            <Button Grid.Column="1" Classes="compact-primary-action primary-action details-time-editor-action"
+                                                                    Content="{Binding SaveWorkEntryLabel}" Command="{Binding SaveWorkEntryCommand}"/>
+                                                        </Grid>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding NoWorkEntriesLabel}" Classes="details-caption details-panel-empty">
+                                                        <TextBlock.IsVisible>
+                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                <Binding Path="HasNoWorkEntries"/>
+                                                                <Binding Path="!IsWorkEntryEditorOpen"/>
+                                                            </MultiBinding>
+                                                        </TextBlock.IsVisible>
+                                                    </TextBlock>
+                                                    <ItemsControl ItemsSource="{Binding WorkEntries}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <StackPanel Spacing="4"/>
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:WorkEntryRowViewModel">
+                                                                <Border Classes="details-time-row" IsVisible="{Binding !IsActive}">
+                                                                    <StackPanel Spacing="4">
+                                                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                                                                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                                                                <TextBlock Text="{Binding DateText}" Classes="work-entry-number details-time-value" TextWrapping="Wrap"/>
+                                                                                <TextBlock Text="{Binding DurationText}" Classes="work-entry-duration details-time-value" TextWrapping="Wrap"/>
+                                                                            </StackPanel>
+                                                                            <Button Grid.Column="1" Classes="task-action details-quiet details-icon details-panel-icon-action"
+                                                                                    AutomationProperties.Name="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).EditLabel}"
+                                                                                    ToolTip.Tip="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).EditLabel}"
+                                                                                    IsEnabled="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).CanEditWorkEntryRows}"
+                                                                                    Click="OnWorkEditorRequested"
+                                                                                    Command="{Binding EditCommand}">
+                                                                                    <Path Classes="details-panel-glyph" Stretch="Uniform" Data="{StaticResource EditRecordIcon}"/>
+                                                                            </Button>
+                                                                            <Button Grid.Column="2" Classes="task-action details-quiet details-icon details-panel-icon-action"
+                                                                                    AutomationProperties.Name="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).DeleteRecordLabel}"
+                                                                                    ToolTip.Tip="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).DeleteRecordLabel}"
+                                                                                    IsEnabled="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).CanManageWorkEntries}"
+                                                                                    Command="{Binding DeleteCommand}">
+                                                                                    <Path Classes="details-panel-glyph" Stretch="Uniform" Data="{StaticResource DeleteRecordIcon}"/>
+                                                                            </Button>
+                                                                        </Grid>
+                                                                        <WrapPanel>
+                                                                            <TextBlock Classes="details-caption details-row-state" IsVisible="{Binding HasUnsavedDraft}"
+                                                                                       Text="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).RecordDraftLabel}"/>
+                                                                        </WrapPanel>
+                                                                        <SelectableTextBlock IsVisible="{Binding HasDescription}"
+                                                                                             AutomationProperties.Name="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).WorkDescriptionLabel}"
+                                                                                             Text="{Binding WorkDescription}" TextWrapping="Wrap"/>
+                                                                        <SelectableTextBlock IsVisible="{Binding HasNote}" Text="{Binding Note}"
+                                                                                             FontStyle="Italic" FontSize="12" TextWrapping="Wrap"
+                                                                                             AutomationProperties.Name="{Binding $parent[views:TaskDetailsView].((vm:TaskDetailsViewModel)DataContext).WorkNoteLabel}"/>
+                                                                    </StackPanel>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
                                             </StackPanel>
-
-                                            <!-- Actual duration -->
-                                            <StackPanel Grid.Column="1" Spacing="5">
-                                                <TextBlock Text="{Binding WorkDurationLabel}"
-                                                           Foreground="{DynamicResource SecondaryText}"
-                                                           FontSize="11"/>
-
-                                                <TextBox Classes="details-input task-entry-field"
-                                                         Text="{Binding WorkDurationInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                         PlaceholderText="{Binding PlannedTimePlaceholder}"
-                                                         ToolTip.Tip="{Binding PlannedTimeHint}"
-                                                         IsEnabled="{Binding CanSaveWorkEntry}"
-                                                         AcceptsReturn="False"/>
-                                            </StackPanel>
-                                        </Grid>
-
-                                        <!-- Work description -->
-                                        <StackPanel Spacing="5">
-                                            <TextBlock Text="{Binding WorkDescriptionLabel}"
-                                                       Foreground="{DynamicResource SecondaryText}"
-                                                       FontSize="11"/>
-
-                                            <TextBox Classes="details-input task-entry-field"
-                                                     Text="{Binding WorkDescriptionInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                     AcceptsReturn="True"
-                                                     TextWrapping="Wrap"
-                                                     MinHeight="75"
-                                                     MaxHeight="190"
-                                                     IsEnabled="{Binding CanSaveWorkEntry}"/>
-                                        </StackPanel>
-
-                                        <!-- Optional note -->
-                                        <StackPanel Spacing="5">
-                                            <TextBlock Text="{Binding WorkNoteLabel}"
-                                                       Foreground="{DynamicResource SecondaryText}"
-                                                       FontSize="11"/>
-
-                                            <TextBox Classes="details-input task-entry-field"
-                                                     Text="{Binding WorkNoteInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                     AcceptsReturn="True"
-                                                     TextWrapping="Wrap"
-                                                     MinHeight="38"
-                                                     MaxHeight="110"
-                                                     IsEnabled="{Binding CanSaveWorkEntry}"/>
-                                        </StackPanel>
-
-                                        <TextBlock Text="{Binding WorkEntrySaveHint}"
-                                                   Foreground="{DynamicResource SecondaryText}"
-                                                   FontSize="11"
-                                                   TextWrapping="Wrap"/>
-
-                                        <StackPanel Orientation="Horizontal"
-                                                    HorizontalAlignment="Right"
-                                                    Spacing="8">
-
-                                            <Button Classes="details-action"
-                                                    Content="{Binding CancelLabel}"
-                                                    Command="{Binding CancelWorkEntryCommand}"/>
-
-                                            <Button Classes="details-primary primary-action"
-                                                    Content="{Binding SaveWorkEntryLabel}"
-                                                    Command="{Binding SaveWorkEntryCommand}"/>
-                                        </StackPanel>
-                                    </StackPanel>
+                                        </ScrollViewer>
+                                    </Grid>
                                 </Border>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Short description -->
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="{Binding ShortDescriptionLabel}"
-                                       Foreground="{DynamicResource SecondaryText}"
-                                       FontSize="11"/>
-
-                            <TextBox Classes="details-input task-entry-field"
-                                     Text="{Binding ShortDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     AcceptsReturn="True"
-                                     TextWrapping="Wrap"
-                                     MinHeight="66"
-                                     MaxHeight="150"
-                                     IsEnabled="{Binding CanEdit}"/>
-                        </StackPanel>
-
-                        <!-- Markdown -->
-                        <StackPanel Spacing="9">
-
-                            <TextBlock Text="{Binding MarkdownLabel}"
-                                       Foreground="{DynamicResource SecondaryText}"
-                                       FontFamily="Menlo, Consolas, Courier New"
-                                       FontWeight="SemiBold"
-                                       FontSize="11"/>
-
-                            <Border Height="1"
-                                    Background="{DynamicResource SecondaryText}"
-                                    Opacity="0.25"/>
-
-                            <StackPanel Orientation="Horizontal" Spacing="7">
-                                <Button Classes="details-tab"
-                                        Classes.active="{Binding IsEditMode}"
-                                        Content="{Binding EditLabel}"
-                                        Command="{Binding ShowEditCommand}"/>
-
-                                <Button Classes="details-tab"
-                                        Classes.active="{Binding IsPreviewMode}"
-                                        Content="{Binding PreviewLabel}"
-                                        Command="{Binding ShowPreviewCommand}"/>
-                            </StackPanel>
-
-                            <TextBox IsVisible="{Binding IsEditMode}"
-                                     Classes="details-input task-entry-field"
-                                     Text="{Binding DescriptionMarkdown, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     FontFamily="Menlo, Consolas, Courier New"
-                                     FontSize="12"
-                                     AcceptsReturn="True"
-                                     TextWrapping="Wrap"
-                                     MinHeight="260"
-                                     MaxHeight="440"
-                                     IsEnabled="{Binding CanEdit}"/>
-
-                            <Border IsVisible="{Binding IsPreviewMode}"
-                                    Background="{DynamicResource Surface}"
-                                    CornerRadius="6"
-                                    Padding="14"
-                                    MinHeight="260">
-
-                                <ScrollViewer MaxHeight="425"
-                                              HorizontalScrollBarVisibility="Disabled"
-                                              VerticalScrollBarVisibility="Auto">
-
-                                    <StackPanel x:Name="PreviewBlocks" Spacing="9"/>
-                                </ScrollViewer>
                             </Border>
+                            <views:TaskDetailsDescriptionView/>
                         </StackPanel>
                     </StackPanel>
-                </StackPanel>
-            </ScrollViewer>
+                </ScrollViewer>
 
-            <!-- Footer -->
-            <Grid Grid.Row="2"
-                  ColumnDefinitions="Auto,*,Auto"
-                  ColumnSpacing="12">
+                <Border x:Name="SideProperties" Grid.Column="1" IsVisible="{Binding IsLoaded}"
+                        Margin="0,66,18,76" VerticalAlignment="Top"/>
+            </Grid>
 
-                <Button Grid.Column="0"
-                        Classes="details-action"
-                        Content="{Binding CancelLabel}"
-                        Command="{Binding CancelCommand}"/>
+            <Grid x:Name="FloatingHeader" VerticalAlignment="Top" SizeChanged="OnHeaderSizeChanged">
+                <Border x:Name="HeaderBackdrop" IsHitTestVisible="False" SizeChanged="OnBackdropSizeChanged">
+                    <Border.Effect>
+                        <BlurEffect Radius="8"/>
+                    </Border.Effect>
+                </Border>
+                <Border Classes="details-header-surface"/>
+                <Border Background="Transparent" Padding="12,5,14,5">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <Button x:Name="BackButton" Theme="{StaticResource NavigationBackButton}"
+                                VerticalAlignment="Top" Command="{Binding BackCommand}"
+                                AutomationProperties.Name="{Binding BackLabel}" ToolTip.Tip="{Binding BackLabel}"/>
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <Grid Height="42" IsVisible="{Binding IsLoaded}">
+                                <Button x:Name="TitleButton" Classes="task-action details-quiet details-title-button"
+                                        IsEnabled="{Binding CanEdit}" Click="OnBeginTitleEdit"
+                                        AutomationProperties.Name="{Binding EditTitleAutomationLabel}"
+                                        ToolTip.Tip="{Binding TitleEditLabel}">
+                                    <TextBlock Text="{Binding DisplayTitle}" TextTrimming="CharacterEllipsis"
+                                               ToolTip.Tip="{Binding DisplayTitle}"/>
+                                </Button>
+                                <Grid x:Name="TitleEditor" IsVisible="False" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                    <TextBox x:Name="TitleInput" Classes="task-entry-field details-input details-title"
+                                             AutomationProperties.Name="{Binding TitleLabel}"
+                                             AutomationProperties.IsRequiredForForm="True"
+                                             Text="{Binding Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding CanEdit}" KeyDown="OnTitleKeyDown"/>
+                                    <Button Grid.Column="1" Classes="task-action details-quiet"
+                                            Content="{Binding FinishEditingLabel}" Click="OnFinishTitleEdit"
+                                            IsEnabled="{Binding CanEdit}"/>
+                                </Grid>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
 
-                <TextBlock Grid.Column="1"
-                           IsVisible="{Binding IsSaveSuccessful}"
-                           Text="{Binding SavedMessage}"
-                           Foreground="{DynamicResource Accent}"
-                           VerticalAlignment="Center"
-                           FontSize="12"/>
-
-                <ProgressBar Grid.Column="2"
-                             Width="70"
-                             Height="2"
-                             IsIndeterminate="True"
-                             IsVisible="{Binding IsSaving}"
-                             VerticalAlignment="Center"
-                             Foreground="{DynamicResource Accent}"/>
+            <Grid x:Name="SaveDock" IsVisible="False" IsHitTestVisible="False" ColumnDefinitions="Auto,Auto"
+                  ColumnSpacing="6" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="18,0,18,16">
+                <Border IsVisible="{Binding HasEditorState}" Background="{DynamicResource Surface}"
+                        CornerRadius="6" Padding="8,5" MaxWidth="230" VerticalAlignment="Center">
+                    <TextBlock Classes="details-caption" Text="{Binding EditorStateText}" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite"/>
+                </Border>
+                <Button x:Name="SaveButton" Grid.Column="1" Classes="compact-primary-action primary-action"
+                        Focusable="False" IsTabStop="False" VerticalAlignment="Bottom"
+                        Content="{Binding SaveButtonText}" Command="{Binding SaveCommand}"/>
             </Grid>
         </Grid>
 
         <!-- Unsaved changes dialog -->
         <Grid ZIndex="20"
-              IsVisible="{Binding IsDiscardConfirmationOpen}">
+              IsVisible="{Binding IsDiscardConfirmationOpen}"
+              KeyboardNavigation.TabNavigation="Cycle">
 
             <Border Classes="confirmation-matte"/>
 
@@ -801,93 +884,13 @@
                                 HorizontalAlignment="Right"
                                 Spacing="8">
 
-                        <Button Classes="details-action"
+                        <Button x:Name="DiscardKeepButton" Classes="task-action details-rounded-focus"
                                 Content="{Binding KeepEditingLabel}"
                                 Command="{Binding KeepEditingCommand}"/>
 
                         <Button Classes="details-primary primary-action"
                                 Content="{Binding DiscardLabel}"
                                 Command="{Binding ConfirmDiscardCommand}"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-        </Grid>
-
-        <!-- Delete PlanningPeriod overlay -->
-        <Grid ZIndex="18"
-              IsVisible="{Binding IsDeletePeriodConfirmationOpen}">
-
-            <Border Classes="confirmation-matte"/>
-
-            <Border Classes="confirmation-surface"
-                    BorderBrush="{DynamicResource Accent}"
-                    MaxWidth="420"
-                    Margin="12"
-                    Padding="22">
-
-                <StackPanel Spacing="16">
-                    <TextBlock Text="{Binding DeletePeriodTitle}"
-                               Foreground="{DynamicResource PrimaryText}"
-                               FontWeight="SemiBold"
-                               FontSize="15"
-                               TextWrapping="Wrap"/>
-
-                    <TextBlock Text="{Binding DeletePeriodMessage}"
-                               Foreground="{DynamicResource SecondaryText}"
-                               FontSize="12"
-                               TextWrapping="Wrap"/>
-
-                    <StackPanel Orientation="Horizontal"
-                                HorizontalAlignment="Right"
-                                Spacing="8">
-
-                        <Button Classes="details-action"
-                                Content="{Binding CancelLabel}"
-                                Command="{Binding CancelDeletePeriodCommand}"/>
-
-                        <Button Classes="details-primary primary-action"
-                                Content="{Binding DeletePeriodLabel}"
-                                Command="{Binding ConfirmDeletePeriodCommand}"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-        </Grid>
-
-        <!-- DC-010: Root-level WorkEntry delete confirmation -->
-        <Grid ZIndex="19"
-              IsVisible="{Binding IsDeleteWorkEntryConfirmationOpen}">
-
-            <Border Classes="confirmation-matte"/>
-
-            <Border Classes="confirmation-surface"
-                    BorderBrush="{DynamicResource Accent}"
-                    MaxWidth="420"
-                    Margin="12"
-                    Padding="22">
-
-                <StackPanel Spacing="16">
-                    <TextBlock Text="{Binding DeleteWorkEntryTitle}"
-                               Foreground="{DynamicResource PrimaryText}"
-                               FontWeight="SemiBold"
-                               FontSize="15"
-                               TextWrapping="Wrap"/>
-
-                    <TextBlock Text="{Binding DeleteWorkEntryMessage}"
-                               Foreground="{DynamicResource SecondaryText}"
-                               FontSize="12"
-                               TextWrapping="Wrap"/>
-
-                    <StackPanel Orientation="Horizontal"
-                                HorizontalAlignment="Right"
-                                Spacing="8">
-
-                        <Button Classes="details-action"
-                                Content="{Binding CancelLabel}"
-                                Command="{Binding CancelDeleteWorkEntryCommand}"/>
-
-                        <Button Classes="details-primary primary-action"
-                                Content="{Binding DeleteWorkEntryLabel}"
-                                Command="{Binding ConfirmDeleteWorkEntryCommand}"/>
                     </StackPanel>
                 </StackPanel>
             </Border>

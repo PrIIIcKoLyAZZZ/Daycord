@@ -14,14 +14,6 @@
             <Setter Property="Padding" Value="9,7" />
             <Setter Property="MinHeight" Value="36" />
         </Style>
-        <Style Selector="Button.task-create">
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="12,7" />
-            <Setter Property="MinHeight" Value="36" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
         <Style Selector="Button.task-danger">
             <Setter Property="Foreground" Value="{DynamicResource Accent}" />
         </Style>

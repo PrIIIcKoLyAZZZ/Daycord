@@ -147,7 +147,29 @@
 
     <!-- Task Details (DC-008) -->
     <data name="TaskDetailsHeading"><value>КАРТОЧКА ЗАДАЧИ</value></data>
-    <data name="TaskDetailsBack"><value>← Назад</value></data>
+    <data name="TaskDetailsOpenCalendar"><value>Открыть календарь</value></data>
+    <data name="TaskDetailsBatchPlanHint"><value>Это время будет запланировано для каждой создаваемой задачи.</value></data>
+    <data name="TaskDetailsInitialPlan"><value>Начальное плановое время</value></data>
+    <data name="TaskDetailsTitlePrompt"><value>Введите название задачи</value></data>
+    <data name="TaskDetailsTitleEdit"><value>Изменить название задачи</value></data>
+    <data name="TaskDetailsFinishEditing"><value>Готово</value></data>
+    <data name="TaskDetailsActualTotal"><value>Фактическое время</value></data>
+    <data name="TaskDetailsPlanningHeading"><value>Плановые периоды</value></data>
+    <data name="TaskDetailsWorkHeading"><value>Журнал работ</value></data>
+    <data name="TaskDetailsBackToProperties"><value>К свойствам задачи</value></data>
+    <data name="TaskDetailsProperties"><value>Свойства задачи</value></data>
+    <data name="TaskDetailsPlanTotal"><value>Плановое время</value></data>
+    <data name="TaskDetailsSelectedMode"><value>Выбранный режим</value></data>
+    <data name="TaskDetailsEmptyPreview"><value>Описание пока пустое.</value></data>
+    <data name="TaskDetailsDeleteRecord"><value>Удалить</value></data>
+    <data name="TaskDetailsEditingRecord"><value>Редактируется</value></data>
+    <data name="TaskDetailsRecordDraft"><value>Черновик</value></data>
+    <data name="TaskDetailsWorkDraftsBlockSave"><value>Чтобы сохранить задачу, сохраните или отмените черновики в журнале работ.</value></data>
+    <data name="TaskDetailsTimeDeleteBlocksSave"><value>Чтобы сохранить задачу, завершите подтверждение удаления.</value></data>
+    <data name="TaskDetailsTimeEditorBlocksSave"><value>Чтобы сохранить задачу, завершите редактирование записи времени.</value></data>
+    <data name="TaskDetailsSaveRefreshFailed"><value>Запись сохранена. Не удалось обновить список: {0}</value></data>
+    <data name="TaskDetailsDeleteRefreshFailed"><value>Запись удалена. Не удалось обновить список: {0}</value></data>
+    <data name="TaskDetailsBack"><value>Назад</value></data>
     <data name="TaskDetailsSave"><value>Сохранить изменения</value></data>
     <data name="TaskDetailsCancel"><value>Отмена</value></data>
     <data name="TaskDetailsNumber"><value>Номер задачи</value></data>
@@ -155,7 +177,7 @@
     <data name="TaskDetailsDate"><value>Дата</value></data>
     <data name="TaskDetailsStatus"><value>Статус</value></data>
     <data name="TaskDetailsShortDescription"><value>Краткое описание</value></data>
-    <data name="TaskDetailsMarkdown"><value>ОПИСАНИЕ MARKDOWN</value></data>
+    <data name="TaskDetailsMarkdown"><value>Описание</value></data>
     <data name="TaskDetailsEdit"><value>Редактирование</value></data>
     <data name="TaskDetailsPreview"><value>Просмотр</value></data>
     <data name="TaskDetailsLoading"><value>Загрузка задачи...</value></data>
@@ -198,7 +220,7 @@
     <data name="PlanningValidationError"><value>Проверьте дату и длительность.</value></data>
     <data name="PlanningSaveFailed"><value>Не удалось сохранить плановый период: {0}</value></data>
     <data name="PlanningDeleteFailed"><value>Не удалось удалить плановый период: {0}</value></data>
-    <data name="PlanningSave"><value>Сохранить период</value></data>
+    <data name="PlanningSave"><value>Сохранить</value></data>
     <data name="PlanningCancel"><value>Отмена</value></data>
 
     <!-- Actual Time / Work Log (DC-010) -->
@@ -212,7 +234,7 @@
     <data name="WorkNote"><value>Примечание</value></data>
     <data name="WorkTotalActual"><value>Всего фактически</value></data>
     <data name="WorkNoEntries"><value>Записей о выполненной работе пока нет.</value></data>
-    <data name="WorkSaveEntry"><value>Сохранить запись</value></data>
+    <data name="WorkSaveEntry"><value>Сохранить</value></data>
     <data name="WorkSaveIndependentHint"><value>Записи о работе сохраняются отдельно от изменений самой задачи.</value></data>
     <data name="WorkDeleteTitle"><value>Удалить запись о работе?</value></data>
     <data name="WorkDeleteMessage"><value>Безвозвратно удалить эту запись? Остальные записи и плановые периоды не изменятся.</value></data>
