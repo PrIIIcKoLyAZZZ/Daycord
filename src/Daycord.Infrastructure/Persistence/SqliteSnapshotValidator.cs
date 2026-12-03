@@ -89,7 +89,10 @@ internal sealed class SqliteSnapshotValidator
                     connection,
                     migrationCount) ||
                 !HasValidSystemStatuses(connection) ||
-                !HasValidReportSettings(connection))
+                !HasValidReportSettings(connection) ||
+                !HasValidReportDurationFormats(
+                    connection,
+                    migrationCount))
             {
                 return new(
                     BackupValidationStatus.IncompatibleSchema);
@@ -517,6 +520,51 @@ internal sealed class SqliteSnapshotValidator
         return defaultCount == 1 &&
                totalSettings == 1 &&
                validSettings == 1;
+    }
+
+    private static bool HasValidReportDurationFormats(
+        SqliteConnection connection,
+        int migrationCount)
+    {
+        var column = connection.QuerySingleOrDefault<MigrationColumn>(
+            """
+            SELECT
+                name AS Name,
+                type AS DataType,
+                "notnull" AS IsRequired,
+                pk AS IsPrimaryKey
+            FROM pragma_table_info('ReportPresets')
+            WHERE name = 'DurationFormat' COLLATE NOCASE;
+            """);
+
+        // Migration 003 introduced DurationFormat.
+        // Older snapshots must not contain this column.
+        // The migration runner adds it after restoration.
+        if (migrationCount < 3)
+        {
+            return column is null;
+        }
+
+        if (column is null ||
+            !string.Equals(
+                column.DataType,
+                "INTEGER",
+                StringComparison.OrdinalIgnoreCase) ||
+            column.IsRequired != 1 ||
+            column.IsPrimaryKey != 0)
+        {
+            return false;
+        }
+
+        var invalidCount = connection.ExecuteScalar<long>(
+            """
+            SELECT COUNT(*)
+            FROM ReportPresets
+            WHERE typeof(DurationFormat) <> 'integer'
+               OR DurationFormat NOT IN (0, 1, 2);
+            """);
+
+        return invalidCount == 0;
     }
 
     private sealed class StoredAppSettings

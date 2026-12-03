@@ -84,7 +84,7 @@
             <Setter Property="Foreground" Value="{DynamicResource Background}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
         </Style>
-        
+
         <!-- Normal state: sharp statistics -->
         <Style Selector="StackPanel.reports-stat-content">
             <Setter Property="Effect" Value="blur(0)"/>
@@ -110,7 +110,7 @@
                 </Animation>
             </Style.Animations>
         </Style>
-        
+
         <!-- Animate only on empty/non-empty transitions. -->
         <Style Selector="Grid.reports-empty-overlay">
             <Setter Property="Opacity" Value="0"/>
@@ -335,7 +335,7 @@
 
                     <!-- Statistics and empty-state overlay -->
                     <Grid ClipToBounds="True">
-                        
+
                         <!-- Report statistics: crossfade between sharp and blurred content -->
                         <Grid x:Name="ReportMetricsCards"
                               ColumnDefinitions="*,*,*"
@@ -442,7 +442,7 @@
                                 </Grid>
                             </Border>
                         </Grid>
-                        
+
                         <!-- Persistent empty-state overlay -->
                         <Grid Classes="reports-empty-overlay"
                               Classes.empty="{Binding IsMonthEmpty}"
@@ -697,6 +697,39 @@
                                             Content="{Binding UiLabels.Cancel}"
                                             Click="OnCancelPresetEditClick"/>
                                 </StackPanel>
+                            </StackPanel>
+
+                            <!-- Excel duration format -->
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="{Binding UiLabels.TimeFormat}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource SecondaryText}"/>
+
+                                <ComboBox Classes="settings-field"
+                                          Background="{DynamicResource Background}"
+                                          HorizontalAlignment="Stretch"
+                                          HorizontalContentAlignment="Stretch"
+                                          IsEnabled="{Binding CanEditDurationFormat}"
+                                          AutomationProperties.Name="{Binding UiLabels.TimeFormat}"
+                                          SelectedIndex="{Binding DurationFormatIndex, Mode=TwoWay}">
+
+                                    <ComboBoxItem>
+                                        <TextBlock Text="{Binding UiLabels.HoursAndMinutesFormat}"
+                                                   TextWrapping="Wrap"/>
+                                    </ComboBoxItem>
+
+                                    <ComboBoxItem>
+                                        <TextBlock Text="{Binding UiLabels.DecimalHoursFormat}"
+                                                   TextWrapping="Wrap"/>
+                                    </ComboBoxItem>
+
+                                    <ComboBoxItem>
+                                        <TextBlock Text="{Binding UiLabels.TextDurationFormat}"
+                                                   TextWrapping="Wrap"/>
+                                    </ComboBoxItem>
+
+                                </ComboBox>
                             </StackPanel>
 
                             <TextBlock IsVisible="{Binding HasPresetError}"

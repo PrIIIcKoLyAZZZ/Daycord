@@ -14,7 +14,9 @@ public sealed class WorkReportPreset
         Guid id,
         string name,
         bool isBuiltIn,
-        IReadOnlyCollection<WorkReportColumn> columns)
+        IReadOnlyCollection<WorkReportColumn> columns,
+        WorkReportDurationFormat durationFormat =
+            WorkReportDurationFormat.HoursAndMinutes)
     {
         if (id == Guid.Empty)
         {
@@ -32,6 +34,12 @@ public sealed class WorkReportPreset
 
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(columns);
+
+        if (!Enum.IsDefined(durationFormat))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(durationFormat));
+        }
 
         name = name.Trim();
 
@@ -102,6 +110,7 @@ public sealed class WorkReportPreset
         Name = name;
         IsBuiltIn = isBuiltIn;
         Columns = Array.AsReadOnly(validated.ToArray());
+        DurationFormat = durationFormat;
     }
 
     public Guid Id { get; }
@@ -111,6 +120,8 @@ public sealed class WorkReportPreset
     public bool IsBuiltIn { get; }
 
     public IReadOnlyList<WorkReportColumn> Columns { get; }
+
+    public WorkReportDurationFormat DurationFormat { get; }
 
     public static WorkReportPreset CreateDefault()
     {

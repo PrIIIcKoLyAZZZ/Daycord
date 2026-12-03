@@ -24,11 +24,27 @@ public sealed class WorkReportPresetService
     }
 
     /// <summary>
+    /// Creates a user preset with the default duration format.
+    /// </summary>
+    public Task<WorkReportPresetState> CreatePresetAsync(
+        string name,
+        IReadOnlyCollection<WorkReportColumn> columns,
+        CancellationToken cancellationToken = default)
+    {
+        return CreatePresetAsync(
+            name,
+            columns,
+            WorkReportDurationFormat.HoursAndMinutes,
+            cancellationToken);
+    }
+
+    /// <summary>
     /// Creates a user preset without modifying other presets.
     /// </summary>
     public async Task<WorkReportPresetState> CreatePresetAsync(
         string name,
         IReadOnlyCollection<WorkReportColumn> columns,
+        WorkReportDurationFormat durationFormat,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -37,7 +53,8 @@ public sealed class WorkReportPresetService
             Guid.NewGuid(),
             name,
             false,
-            columns);
+            columns,
+            durationFormat);
 
         await _repository.SavePresetAsync(
             preset,
@@ -48,13 +65,31 @@ public sealed class WorkReportPresetService
     }
 
     /// <summary>
-    /// Saves renamed, reordered or modified columns.
-    /// Changes to an active preset persist immediately.
+    /// Updates a preset without changing its duration format.
+    /// </summary>
+    public Task<WorkReportPresetState> UpdatePresetAsync(
+        Guid presetId,
+        string name,
+        IReadOnlyCollection<WorkReportColumn> columns,
+        CancellationToken cancellationToken = default)
+    {
+        return UpdatePresetAsync(
+            presetId,
+            name,
+            columns,
+            durationFormat: null,
+            cancellationToken: cancellationToken);
+    }
+
+    /// <summary>
+    /// Saves the preset name, columns and duration format.
+    /// A null duration format preserves the existing value.
     /// </summary>
     public async Task<WorkReportPresetState> UpdatePresetAsync(
         Guid presetId,
         string name,
         IReadOnlyCollection<WorkReportColumn> columns,
+        WorkReportDurationFormat? durationFormat,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -75,7 +110,8 @@ public sealed class WorkReportPresetService
             existing.Id,
             name,
             existing.IsBuiltIn,
-            columns);
+            columns,
+            durationFormat ?? existing.DurationFormat);
 
         await _repository.SavePresetAsync(
             updated,
