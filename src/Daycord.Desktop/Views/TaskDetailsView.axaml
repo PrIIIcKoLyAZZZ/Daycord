@@ -93,6 +93,7 @@
 
                 <Button Grid.Column="1"
                         Classes="details-primary primary-action"
+                        Classes.task-create="{Binding IsCreateMode}"
                         VerticalAlignment="Bottom"
                         Content="{Binding SaveButtonText}"
                         Command="{Binding SaveCommand}"/>
@@ -173,7 +174,8 @@
                                             BorderThickness="1"
                                             CornerRadius="6"/>
 
-                                    <TextBox Grid.Column="0"
+                                    <TextBox x:Name="TaskDateInput"
+                                             Grid.Column="0"
                                              Classes="details-input task-entry-field"
                                              Classes.invalid="{Binding IsDateInputInvalid}"
                                              Background="Transparent"
@@ -183,6 +185,22 @@
                                              IsEnabled="{Binding CanEdit}"
                                              AcceptsReturn="False"
                                              KeyDown="OnDateKeyDown"/>
+
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding DateSelectionSummary}"
+                                               Background="{DynamicResource Surface}"
+                                               Foreground="{DynamicResource PrimaryText}"
+                                               FontSize="12"
+                                               Padding="10,0,0,0"
+                                               VerticalAlignment="Center"
+                                               IsHitTestVisible="False">
+                                        <TextBlock.IsVisible>
+                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                <Binding Path="HasMultipleDates" />
+                                                <Binding Path="!IsFocused" ElementName="TaskDateInput" />
+                                            </MultiBinding>
+                                        </TextBlock.IsVisible>
+                                    </TextBlock>
 
                                     <Button Grid.Column="1"
                                             Classes="details-calendar calendar-picker-trigger"

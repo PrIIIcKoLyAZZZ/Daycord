@@ -39,6 +39,14 @@ public sealed class TrackedTaskRepository : ITaskRepository
         _changes.MarkCommittedChange();
     }
 
+    public async Task CreateBatchAsync(
+        IReadOnlyList<TaskCreation> creations,
+        CancellationToken cancellationToken = default)
+    {
+        await _inner.CreateBatchAsync(creations, cancellationToken);
+        _changes.MarkCommittedChange();
+    }
+
     public Task<TaskItem?> GetByIdAsync(
         Guid id,
         CancellationToken cancellationToken = default) =>

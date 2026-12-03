@@ -212,7 +212,7 @@
                         <TextBox x:Name="DateInput"
                                  Grid.Column="0"
                                  Classes="quick-input"
-                                 Text="{Binding DateInputText, Mode=TwoWay}"
+                                 Text="{Binding DateInputText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  PlaceholderText="{Binding DatePlaceholder}"
                                  ToolTip.Tip="{Binding DateLabel}"
                                  BorderThickness="0"
@@ -220,6 +220,23 @@
                                  IsEnabled="{Binding CanEditForm}"
                                  AcceptsReturn="False"
                                  KeyDown="OnDateKeyDown" />
+
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding DateSelectionSummary}"
+                                   Background="{DynamicResource Background}"
+                                   Foreground="{DynamicResource PrimaryText}"
+                                   FontFamily="Menlo, Consolas, Courier New"
+                                   FontSize="12"
+                                   Padding="6,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False">
+                            <TextBlock.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="HasMultipleDates" />
+                                    <Binding Path="!IsFocused" ElementName="DateInput" />
+                                </MultiBinding>
+                            </TextBlock.IsVisible>
+                        </TextBlock>
 
                         <Button x:Name="CalendarButton"
                                 Grid.Column="1"
@@ -282,7 +299,8 @@
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
                             MinWidth="52"
-                            ToolTip.Tip="{Binding EnterHint}"
+                            ToolTip.Tip="{Binding CreateButtonToolTip}"
+                            AutomationProperties.Name="{Binding CreateButtonText}"
                             Command="{Binding CreateTaskCommand}">
 
                         <Path Width="20"

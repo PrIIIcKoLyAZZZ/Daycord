@@ -54,6 +54,7 @@ public partial class TaskDetailsView : UserControl
             Required<TextBox>("TitleInput");
 
         _calendar.DateSelected += OnCalendarDateSelected;
+        _calendar.DateToggled += OnCalendarDateToggled;
 
         // Focused controls get the first chance to handle Escape.
         AddHandler(
@@ -189,12 +190,22 @@ public partial class TaskDetailsView : UserControl
         // Keep the current month while refreshing selection.
         if (_calendarTarget == CalendarTarget.TaskDate &&
             e.PropertyName is
-                nameof(TaskDetailsViewModel.DateInputText) or
+                nameof(TaskDetailsViewModel.CalendarDates) or
                 nameof(TaskDetailsViewModel.DateCulture))
         {
-            _calendar.Refresh(
-                TaskSelectedDate(viewModel),
-                viewModel.DateCulture);
+            if (viewModel.IsCreateMode)
+            {
+                var dates = viewModel.CalendarDates;
+                _calendar.RefreshMultiple(
+                    dates,
+                    dates.Count > 0 ? dates[^1].ToDateTime(TimeOnly.MinValue) : null,
+                    viewModel.DateCulture,
+                    viewModel.CalendarSelectionHint(DaycordCalendarView.SelectionModifierLabel));
+            }
+            else
+            {
+                _calendar.Refresh(TaskSelectedDate(viewModel), viewModel.DateCulture);
+            }
         }
         else if (_calendarTarget == CalendarTarget.PlanningPeriod &&
                  e.PropertyName is
@@ -393,12 +404,24 @@ public partial class TaskDetailsView : UserControl
             _ => throw new ArgumentOutOfRangeException(nameof(target))
         };
 
+        var dates = target == CalendarTarget.TaskDate && viewModel.IsCreateMode
+            ? viewModel.CalendarDates
+            : null;
+
         _calendar.Open(
             placementTarget: placementTarget,
             anchorDate: anchorDate,
             selectedDate: selectedDate,
             culture: viewModel.DateCulture,
-            placement: PlacementMode.BottomEdgeAlignedLeft);
+            placement: PlacementMode.BottomEdgeAlignedLeft,
+            selectedDates: dates,
+            selectionHint: dates is null ? null : viewModel.CalendarSelectionHint(DaycordCalendarView.SelectionModifierLabel));
+    }
+
+    private void OnCalendarDateToggled(DateOnly date)
+    {
+        if (_calendarTarget == CalendarTarget.TaskDate && _connected is { IsCreateMode: true } viewModel)
+            viewModel.ToggleCalendarDate(date);
     }
 
     private void OnCalendarDateSelected(

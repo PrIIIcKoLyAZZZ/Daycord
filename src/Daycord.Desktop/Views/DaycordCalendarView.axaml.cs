@@ -1,10 +1,13 @@
 using System.Globalization;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -23,6 +26,13 @@ public partial class DaycordCalendarView : UserControl
     private readonly UniformGrid _weekdays;
     private readonly UniformGrid _days;
     private readonly Button _todayButton;
+    private readonly TextBlock _selectionHint;
+    private CancellationTokenSource? _hintAnimation;
+    private HashSet<DateOnly>? _selectedDates;
+
+    public static string SelectionModifierLabel => OperatingSystem.IsMacOS() ? "⌘" : "Ctrl";
+    private static KeyModifiers SelectionModifier =>
+        OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
 
     private DateTime _visibleMonth = new(
         DateTime.Today.Year,
@@ -50,6 +60,8 @@ public partial class DaycordCalendarView : UserControl
         _weekdays = FindRequired<UniformGrid>("WeekdayHeader");
         _days = FindRequired<UniformGrid>("CalendarDaysGrid");
         _todayButton = FindRequired<Button>("TodayButton");
+        _selectionHint = FindRequired<TextBlock>("SelectionHint");
+        _popup.Opened += OnPopupOpened;
 
         // Popup content lives in its own popup tree. Handle Escape there,
         // not in the host View or a global keyboard listener.
@@ -63,6 +75,7 @@ public partial class DaycordCalendarView : UserControl
         {
             _focusVersion++;
             _returnFocusTarget = null;
+            StopHintAnimation();
         };
 
         DetachedFromVisualTree += (_, _) => Close();
@@ -73,12 +86,16 @@ public partial class DaycordCalendarView : UserControl
     public event EventHandler<CalendarDateSelectedEventArgs>?
         DateSelected;
 
+    public event Action<DateOnly>? DateToggled;
+
     public void Open(
         Control placementTarget,
         DateTime anchorDate,
         DateTime? selectedDate,
         CultureInfo culture,
-        PlacementMode placement)
+        PlacementMode placement,
+        IReadOnlyCollection<DateOnly>? selectedDates = null,
+        string? selectionHint = null)
     {
         ArgumentNullException.ThrowIfNull(placementTarget);
         ArgumentNullException.ThrowIfNull(culture);
@@ -98,6 +115,9 @@ public partial class DaycordCalendarView : UserControl
 
         _culture = culture;
         _selectedDate = selectedDate?.Date;
+        _selectedDates = selectedDates?.ToHashSet();
+        _selectionHint.Text = selectionHint;
+        _selectionHint.IsVisible = _selectedDates is not null;
 
         _visibleMonth = new DateTime(
             anchorDate.Year,
@@ -165,8 +185,83 @@ public partial class DaycordCalendarView : UserControl
         }
     }
 
+    public void RefreshMultiple(
+        IReadOnlyCollection<DateOnly> dates,
+        DateTime? selectedDate,
+        CultureInfo culture,
+        string selectionHint)
+    {
+        if (!IsOpen || _selectedDates is null)
+            return;
+
+        _selectedDates = dates.ToHashSet();
+        _selectionHint.Text = selectionHint;
+        if (!_culture.Equals(culture))
+        {
+            Refresh(selectedDate, culture);
+            return;
+        }
+
+        _selectedDate = selectedDate;
+        foreach (var button in _days.Children.OfType<Button>())
+            UpdateSelectedClass(button);
+    }
+
+    private async void OnPopupOpened(object? sender, EventArgs e)
+    {
+        if (!_selectionHint.IsVisible)
+            return;
+
+        StopHintAnimation();
+        using var cancellation = new CancellationTokenSource();
+        _hintAnimation = cancellation;
+
+        var animation = new Animation
+        {
+            Duration = TimeSpan.FromSeconds(1.6),
+            Easing = new SineEaseInOut(),
+            Children =
+            {
+                HintFrame(0, 1),
+                HintFrame(0.25, 0.65),
+                HintFrame(0.5, 1),
+                HintFrame(0.75, 0.65),
+                HintFrame(1, 1)
+            }
+        };
+
+        try
+        {
+            await animation.RunAsync(_selectionHint, cancellationToken: cancellation.Token);
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+        finally
+        {
+            if (ReferenceEquals(_hintAnimation, cancellation))
+            {
+                _hintAnimation = null;
+                _selectionHint.Opacity = 1;
+            }
+        }
+    }
+
+    private static KeyFrame HintFrame(double cue, double opacity) => new()
+    {
+        Cue = new Cue(cue),
+        Setters = { new Setter(OpacityProperty, opacity) }
+    };
+
+    private void StopHintAnimation()
+    {
+        var animation = _hintAnimation;
+        _hintAnimation = null;
+        animation?.Cancel();
+        _selectionHint.Opacity = 1;
+    }
+
     public void Close()
     {
+        StopHintAnimation();
         _focusVersion++;
         _popup.IsOpen = false;
         _returnFocusTarget = null;
@@ -199,15 +294,14 @@ public partial class DaycordCalendarView : UserControl
         Button? FindDay(DateTime day) => _days.Children
             .OfType<Button>()
             .FirstOrDefault(button =>
-                button.Tag is DateTime candidate &&
+                button.IsEnabled && button.Tag is DateTime candidate &&
                 candidate.Date == day.Date);
 
         var firstOfMonth = _visibleMonth;
-        var target = (preferredDate is { } selected
-                          ? FindDay(selected)
-                          : null)
+        var target = (preferredDate is { } selected ? FindDay(selected) : null)
                      ?? FindDay(DateTime.Today)
-                     ?? FindDay(firstOfMonth);
+                     ?? FindDay(firstOfMonth)
+                     ?? _days.Children.OfType<Button>().FirstOrDefault(button => button.IsEnabled);
 
         target?.Focus(NavigationMethod.Tab);
     }
@@ -321,23 +415,13 @@ public partial class DaycordCalendarView : UserControl
                 continue;
             }
 
-            var button = new Button
-            {
-                Content = day.Day.ToString(
-                    CultureInfo.InvariantCulture),
-
-                Tag = day,
-
-                HorizontalAlignment =
-                    HorizontalAlignment.Stretch,
-
-                HorizontalContentAlignment =
-                    HorizontalAlignment.Center,
-
-                VerticalContentAlignment =
-                    VerticalAlignment.Center
-            };
-
+            Button button = _selectedDates is null ? new Button() : new SelectionDayButton();
+            button.Content = day.Day.ToString(CultureInfo.InvariantCulture);
+            button.Tag = day;
+            button.HorizontalAlignment = HorizontalAlignment.Stretch;
+            button.HorizontalContentAlignment = HorizontalAlignment.Center;
+            button.VerticalContentAlignment = VerticalAlignment.Center;
+            button.IsEnabled = _selectedDates is null || day.Date != DateTime.MinValue;
             button.Classes.Add("dc-day");
 
             if (day.Month != _visibleMonth.Month ||
@@ -351,11 +435,7 @@ public partial class DaycordCalendarView : UserControl
                 button.Classes.Add("today");
             }
 
-            if (_selectedDate.HasValue &&
-                day.Date == _selectedDate.Value)
-            {
-                button.Classes.Add("selected");
-            }
+            UpdateSelectedClass(button);
 
             button.Click += OnDayClicked;
 
@@ -363,14 +443,28 @@ public partial class DaycordCalendarView : UserControl
         }
     }
 
+    private void UpdateSelectedClass(Button button)
+    {
+        if (button.Tag is not DateTime day)
+            return;
+
+        var selected = _selectedDates is { } dates
+            ? dates.Contains(DateOnly.FromDateTime(day))
+            : day.Date == _selectedDate;
+        button.Classes.Set("selected", selected);
+    }
+
     private void OnDayClicked(
         object? sender,
         RoutedEventArgs e)
     {
-        if (sender is Button { Tag: DateTime date })
-        {
+        if (sender is not Button { Tag: DateTime date })
+            return;
+
+        if (sender is SelectionDayButton { IsToggleActivation: true } && _selectedDates is not null)
+            DateToggled?.Invoke(DateOnly.FromDateTime(date));
+        else
             Select(date);
-        }
     }
 
     private void OnTodayClick(
@@ -388,6 +482,69 @@ public partial class DaycordCalendarView : UserControl
             this,
             new CalendarDateSelectedEventArgs(date.Date));
     }
+
+    private sealed class SelectionDayButton : Button
+    {
+        private bool _toggleEnterDown;
+
+        protected override Type StyleKeyOverride => typeof(Button);
+
+        public bool IsToggleActivation { get; private set; }
+
+        protected override void OnPointerReleased(PointerReleasedEventArgs e)
+        {
+            IsToggleActivation = (e.KeyModifiers & SelectionModifier) != 0;
+            try
+            {
+                base.OnPointerReleased(e);
+            }
+            finally
+            {
+                IsToggleActivation = false;
+            }
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter)
+            {
+                base.OnKeyDown(e);
+                return;
+            }
+
+            if (_toggleEnterDown)
+            {
+                e.Handled = true;
+                return;
+            }
+
+            _toggleEnterDown = (e.KeyModifiers & SelectionModifier) != 0;
+            IsToggleActivation = _toggleEnterDown;
+            try
+            {
+                base.OnKeyDown(e);
+            }
+            finally
+            {
+                IsToggleActivation = false;
+            }
+        }
+
+        protected override void OnKeyUp(KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+                _toggleEnterDown = false;
+
+            base.OnKeyUp(e);
+        }
+
+        protected override void OnLostFocus(FocusChangedEventArgs e)
+        {
+            _toggleEnterDown = false;
+            base.OnLostFocus(e);
+        }
+    }
+
 }
 
 public sealed class CalendarDateSelectedEventArgs : EventArgs

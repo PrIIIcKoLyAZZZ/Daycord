@@ -88,57 +88,70 @@ public sealed class SqliteTaskRepository : ITaskRepository
     {
         ArgumentNullException.ThrowIfNull(task);
         ArgumentNullException.ThrowIfNull(planningPeriod);
+        await CreateBatchAsync([new TaskCreation(task, planningPeriod)], cancellationToken);
+    }
 
-        if (planningPeriod.TaskId != task.Id)
-        {
-            throw new ArgumentException(
-                "Planning period must reference the task being created.",
-                nameof(planningPeriod));
-        }
+    public async Task CreateBatchAsync(
+        IReadOnlyList<TaskCreation> creations,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(creations);
+        if (creations.Count == 0)
+            throw new ArgumentException("At least one task is required.", nameof(creations));
 
-        if (planningPeriod.PlannedDate != task.TaskDate)
+        foreach (var creation in creations)
         {
-            throw new ArgumentException(
-                "Initial planning date must match the task date.",
-                nameof(planningPeriod));
-        }
-
-        if (planningPeriod.PlannedMinutes <= 0)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(planningPeriod),
-                "Planned minutes must be greater than zero.");
+            ArgumentNullException.ThrowIfNull(creation.Task);
+            if (creation.PlanningPeriod is { } period)
+                ValidateInitialPlanningPeriod(creation.Task, period);
         }
 
         cancellationToken.ThrowIfCancellationRequested();
 
         await using var connection =
             await _connections.OpenConnectionAsync(cancellationToken);
-
         await using var transaction =
             await connection.BeginTransactionAsync(cancellationToken);
 
-        await connection.ExecuteAsync(
-            new CommandDefinition(
+        foreach (var (task, period) in creations)
+        {
+            await connection.ExecuteAsync(new CommandDefinition(
                 InsertTaskSql,
                 GetTaskParameters(task),
                 transaction: transaction,
                 cancellationToken: cancellationToken));
 
-        await connection.ExecuteAsync(
-            new CommandDefinition(
-                InsertPlanningPeriodSql,
-                new
-                {
-                    Id = FormatGuid(planningPeriod.Id),
-                    TaskId = FormatGuid(planningPeriod.TaskId),
-                    PlannedDate = FormatDate(planningPeriod.PlannedDate),
-                    planningPeriod.PlannedMinutes
-                },
-                transaction: transaction,
-                cancellationToken: cancellationToken));
+            if (period is not null)
+            {
+                await connection.ExecuteAsync(new CommandDefinition(
+                    InsertPlanningPeriodSql,
+                    new
+                    {
+                        Id = FormatGuid(period.Id),
+                        TaskId = FormatGuid(period.TaskId),
+                        PlannedDate = FormatDate(period.PlannedDate),
+                        period.PlannedMinutes
+                    },
+                    transaction: transaction,
+                    cancellationToken: cancellationToken));
+            }
+        }
 
-        await transaction.CommitAsync(cancellationToken);
+        // Disposing an uncommitted transaction rolls back the entire batch.
+        cancellationToken.ThrowIfCancellationRequested();
+        await transaction.CommitAsync(CancellationToken.None);
+    }
+
+    private static void ValidateInitialPlanningPeriod(TaskItem task, PlanningPeriod planningPeriod)
+    {
+        if (planningPeriod.TaskId != task.Id)
+            throw new ArgumentException("Planning period must reference the task being created.", nameof(planningPeriod));
+
+        if (planningPeriod.PlannedDate != task.TaskDate)
+            throw new ArgumentException("Initial planning date must match the task date.", nameof(planningPeriod));
+
+        if (planningPeriod.PlannedMinutes <= 0)
+            throw new ArgumentOutOfRangeException(nameof(planningPeriod), "Planned minutes must be greater than zero.");
     }
 
     public async Task<TaskItem?> GetByIdAsync(

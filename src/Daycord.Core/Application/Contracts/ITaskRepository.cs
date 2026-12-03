@@ -14,6 +14,10 @@ public interface ITaskRepository
         PlanningPeriod planningPeriod,
         CancellationToken cancellationToken = default);
 
+    Task CreateBatchAsync(
+        IReadOnlyList<TaskCreation> creations,
+        CancellationToken cancellationToken = default);
+
     Task<TaskItem?> GetByIdAsync(
         Guid id,
         CancellationToken cancellationToken = default);
