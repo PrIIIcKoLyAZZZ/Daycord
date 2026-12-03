@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Daycord.Desktop.ViewModels"
+             x:Class="Daycord.Desktop.Views.TaskDetailsDescriptionView"
+             x:DataType="vm:TaskDetailsViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.markdown-action">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.markdown-action:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                         Button.markdown-action:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.markdown-action Path.markdown-pencil">
+            <Setter Property="Opacity" Value="0.68"/>
+            <Setter Property="Transitions">
+                <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.14"/></Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.markdown-action:pointerover Path.markdown-pencil,
+                         Button.markdown-action:focus-visible Path.markdown-pencil">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Spacing="10">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Text="{Binding MarkdownLabel}" Classes="details-heading" VerticalAlignment="Center"/>
+
+            <Button x:Name="EditDescriptionButton" Classes="details-quiet markdown-action"
+                    IsVisible="{Binding IsPreviewMode}" IsEnabled="{Binding CanEdit}"
+                    Command="{Binding ShowEditCommand}"
+                    AutomationProperties.Name="{Binding EditLabel}" ToolTip.Tip="{Binding EditLabel}">
+                <Path Classes="markdown-pencil" Width="14" Height="14" Stretch="Uniform"
+                      StrokeThickness="1.5" Stroke="{DynamicResource PrimaryText}"
+                      Data="{StaticResource EditRecordIcon}"/>
+            </Button>
+            <Button x:Name="FinishDescriptionButton" Classes="details-quiet markdown-action"
+                    IsVisible="{Binding IsEditMode}" IsEnabled="{Binding CanEdit}"
+                    AutomationProperties.Name="{Binding FinishEditingLabel}" ToolTip.Tip="{Binding FinishEditingLabel}"
+                    Command="{Binding ShowPreviewCommand}">
+                <Path Width="15" Height="15" Stretch="Uniform" StrokeThickness="1.8"
+                      StrokeLineCap="Round" Stroke="{DynamicResource Accent}"
+                      Data="{StaticResource CompleteEditIcon}"/>
+            </Button>
+        </StackPanel>
+
+        <TextBox x:Name="MarkdownInput" IsVisible="{Binding IsEditMode}"
+                 Classes="task-entry-field details-input" AutomationProperties.Name="{Binding MarkdownLabel}"
+                 Text="{Binding DescriptionMarkdown, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 FontFamily="Menlo, Consolas, Courier New"
+                 AcceptsReturn="True" TextWrapping="Wrap"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 MinHeight="210" MaxHeight="460" IsEnabled="{Binding CanEdit}"/>
+
+        <StackPanel IsVisible="{Binding IsPreviewMode}" MinHeight="64" Spacing="8" Margin="0,0,0,6">
+            <TextBlock IsVisible="{Binding IsMarkdownEmpty}" Text="{Binding EmptyPreviewLabel}"
+                       Classes="details-caption" TextWrapping="Wrap"/>
+            <StackPanel x:Name="PreviewBlocks" Spacing="9"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -1,8 +1,81 @@
-<Styles xmlns="https://github.com/avaloniaui">
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <ControlTheme x:Key="NavigationBackButton" TargetType="Button">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="FocusAdorner" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="BackSurface" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="0:0:0.17"/>
+                            </Transitions>
+                        </Border.Transitions>
+                        <Path x:Name="BackArrow" Data="{StaticResource CalendarPreviousMonthIcon}"
+                              Stroke="{TemplateBinding Foreground}" StrokeThickness="1.8" StrokeLineCap="Round"
+                              Width="12" Height="15" Stretch="Uniform"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                              IsHitTestVisible="False" RenderTransform="translateX(0px)">
+                            <Path.Transitions>
+                                <Transitions>
+                                    <TransformOperationsTransition Property="RenderTransform"
+                                                                   Duration="0:0:0.17" Easing="CubicEaseOut"/>
+                                </Transitions>
+                            </Path.Transitions>
+                        </Path>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover:not(:disabled) /template/ Border#BackSurface">
+                <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}"/>
+            </Style>
+            <Style Selector="^:pointerover:not(:disabled) /template/ Path#BackArrow">
+                <Setter Property="RenderTransform" Value="translateX(-3.5px)"/>
+            </Style>
+            <Style Selector="^:pressed:not(:disabled) /template/ Border#BackSurface">
+                <Setter Property="Background" Value="{DynamicResource SidebarSelectedHoverBackground}"/>
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#BackSurface">
+                <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.5"/>
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
     <Style Selector="Button.primary-action">
         <Setter Property="Background" Value="{DynamicResource Accent}"/>
         <Setter Property="Foreground" Value="{DynamicResource Background}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+    </Style>
+
+    <Style Selector="Button.task-create.primary-action, Button.compact-primary-action.primary-action">
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="12,7" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Button.task-create.primary-action">
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentText}" />
+    </Style>
+    <Style Selector="Button.task-create.primary-action:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                     Button.task-create.primary-action:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Accent}"/>
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentText}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource OnAccentText}"/>
     </Style>
 
     <Style Selector="Button.settings-primary-action">

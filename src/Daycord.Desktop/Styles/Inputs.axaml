@@ -1,5 +1,5 @@
 <Styles xmlns="https://github.com/avaloniaui">
-    <Style Selector="TextBox.task-entry-field">
+    <Style Selector="TextBox.task-entry-field, ComboBox.task-entry-field">
         <Setter Property="Background" Value="{DynamicResource Surface}"/>
         <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Background}"/>

@@ -147,7 +147,29 @@
 
     <!-- Task Details (DC-008) -->
     <data name="TaskDetailsHeading"><value>TASK DETAILS</value></data>
-    <data name="TaskDetailsBack"><value>← Back</value></data>
+    <data name="TaskDetailsOpenCalendar"><value>Open calendar</value></data>
+    <data name="TaskDetailsBatchPlanHint"><value>This estimate applies to each task created.</value></data>
+    <data name="TaskDetailsInitialPlan"><value>Initial planned time</value></data>
+    <data name="TaskDetailsTitlePrompt"><value>Enter a task title</value></data>
+    <data name="TaskDetailsTitleEdit"><value>Edit task title</value></data>
+    <data name="TaskDetailsFinishEditing"><value>Done</value></data>
+    <data name="TaskDetailsActualTotal"><value>Actual time</value></data>
+    <data name="TaskDetailsPlanningHeading"><value>Planning periods</value></data>
+    <data name="TaskDetailsWorkHeading"><value>Work log</value></data>
+    <data name="TaskDetailsBackToProperties"><value>Back to properties</value></data>
+    <data name="TaskDetailsProperties"><value>Task properties</value></data>
+    <data name="TaskDetailsPlanTotal"><value>Planned time</value></data>
+    <data name="TaskDetailsSelectedMode"><value>Selected mode</value></data>
+    <data name="TaskDetailsEmptyPreview"><value>No description to preview.</value></data>
+    <data name="TaskDetailsDeleteRecord"><value>Delete</value></data>
+    <data name="TaskDetailsEditingRecord"><value>Editing</value></data>
+    <data name="TaskDetailsRecordDraft"><value>Draft</value></data>
+    <data name="TaskDetailsWorkDraftsBlockSave"><value>Save or discard the work log drafts to save the task.</value></data>
+    <data name="TaskDetailsTimeDeleteBlocksSave"><value>Finish the deletion confirmation to save the task.</value></data>
+    <data name="TaskDetailsTimeEditorBlocksSave"><value>Finish editing the time entry to save the task.</value></data>
+    <data name="TaskDetailsSaveRefreshFailed"><value>Entry saved. Could not refresh the list: {0}</value></data>
+    <data name="TaskDetailsDeleteRefreshFailed"><value>Entry deleted. Could not refresh the list: {0}</value></data>
+    <data name="TaskDetailsBack"><value>Back</value></data>
     <data name="TaskDetailsSave"><value>Save Changes</value></data>
     <data name="TaskDetailsCancel"><value>Cancel</value></data>
     <data name="TaskDetailsNumber"><value>Task Number</value></data>
@@ -155,7 +177,7 @@
     <data name="TaskDetailsDate"><value>Date</value></data>
     <data name="TaskDetailsStatus"><value>Status</value></data>
     <data name="TaskDetailsShortDescription"><value>Short Description</value></data>
-    <data name="TaskDetailsMarkdown"><value>MARKDOWN DESCRIPTION</value></data>
+    <data name="TaskDetailsMarkdown"><value>Description</value></data>
     <data name="TaskDetailsEdit"><value>Edit</value></data>
     <data name="TaskDetailsPreview"><value>Preview</value></data>
     <data name="TaskDetailsLoading"><value>Loading task...</value></data>
@@ -198,7 +220,7 @@
     <data name="PlanningValidationError"><value>Check the date and duration.</value></data>
     <data name="PlanningSaveFailed"><value>Could not save planned period: {0}</value></data>
     <data name="PlanningDeleteFailed"><value>Could not delete planned period: {0}</value></data>
-    <data name="PlanningSave"><value>Save period</value></data>
+    <data name="PlanningSave"><value>Save</value></data>
     <data name="PlanningCancel"><value>Cancel</value></data>
 
     <!-- Actual Time / Work Log (DC-010) -->
@@ -212,7 +234,7 @@
     <data name="WorkNote"><value>Note</value></data>
     <data name="WorkTotalActual"><value>Total actual</value></data>
     <data name="WorkNoEntries"><value>No work entries yet.</value></data>
-    <data name="WorkSaveEntry"><value>Save entry</value></data>
+    <data name="WorkSaveEntry"><value>Save</value></data>
     <data name="WorkSaveIndependentHint"><value>Work entries are saved separately from the main task.</value></data>
     <data name="WorkDeleteTitle"><value>Delete work entry?</value></data>
     <data name="WorkDeleteMessage"><value>Permanently delete this work entry? Other work entries and planned periods will not change.</value></data>

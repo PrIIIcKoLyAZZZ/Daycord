@@ -44,18 +44,29 @@ description: Start, resume, or hand off a Daycord task using Git state, relevant
 
 ### Working Tree
 
-Before handing off a task, inspect the actual Git state:
+Before every Implementation Handoff, run all of the following
+commands after staging the new implementation files as described
+below:
 
 ```bash
 git branch --show-current
 git rev-parse HEAD
+git status
 git status --short --untracked-files=all
 git diff HEAD --name-status
+git diff HEAD --stat
 git diff HEAD --check
 git diff --cached --check
 ```
 
-`git diff HEAD` does not include untracked files.
+To review the complete staged and unstaged diff against the current
+HEAD, run:
+
+```bash
+git --no-pager diff HEAD
+```
+
+This diff does not include untracked files. Inspect those separately.
 
 A successful local build does not prove that all files
 required by the implementation are tracked or included
@@ -87,19 +98,30 @@ the applicable ignore rule.
 Distinguish task-related files from unrelated changes,
 generated artifacts, and local configuration.
 
-Do not stage unrelated files, user data, credentials,
-or generated build artifacts.
-
-Explicitly report task-related untracked files in the
-handoff if staging has not been authorized.
-
 ### Staging Verification
 
-When preparing an authorized commit, stage only the
-intended task files.
+Authorization to implement a task includes staging new files you
+created for that task. Before handing the implementation off for
+review, stage those files with explicit paths:
 
-Do not use blanket staging commands when unrelated
-changes are present.
+```bash
+git add -- <explicit-file-paths>
+```
+
+Do not ask for separate authorization to stage these new files.
+Keep existing modified files unstaged as appropriate until
+authorized commit preparation. Preserve unrelated staged and
+unstaged changes. Exclude unrelated files and changes, user data,
+secrets, local configuration, and generated build artifacts.
+Never use blanket staging commands such as `git add .` or
+`git add -A`.
+
+Verify that the new implementation files appear in the index.
+If a required file must remain untracked, report its path and the
+specific technical reason in the handoff.
+
+When preparing an authorized commit, stage only the remaining
+changes intended for that commit, using explicit paths.
 
 Inspect the staged changes:
 
@@ -227,7 +249,9 @@ Include:
 
 - Task ID or "not supplied".
 - Branch and current HEAD SHA.
-- Working-tree status.
+- For each Implementation Handoff, include the actual output of
+  `git status --short --untracked-files=all` and `git diff HEAD --stat`
+  in the report, including when either command has no output.
 - Implemented changes and changed files.
 - New files, including their tracking and staging status
   where applicable.

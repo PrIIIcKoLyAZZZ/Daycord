@@ -137,6 +137,8 @@ public partial class MainWindowViewModel :
 
     public bool IsCreatingTask => _navigation.IsCreatingTask;
 
+    public bool ShowSectionHeading => _taskDetailsPage is null;
+
     public string CurrentPageTitle =>
         _placeholderPage.PageTitle;
 
@@ -425,6 +427,7 @@ public partial class MainWindowViewModel :
         _taskDetailsPage = details;
         details.TaskSaved += OnTaskSaved;
 
+        OnPropertyChanged(nameof(ShowSectionHeading));
         OnPropertyChanged(nameof(CurrentPageContent));
 
         _ = details.InitializeAsync(taskId);
@@ -447,6 +450,7 @@ public partial class MainWindowViewModel :
         _taskDetailsPage = details;
         details.TaskSaved += OnTaskSaved;
 
+        OnPropertyChanged(nameof(ShowSectionHeading));
         OnPropertyChanged(nameof(CurrentPageContent));
 
         _ = details.InitializeForCreateAsync();
@@ -476,6 +480,7 @@ public partial class MainWindowViewModel :
         details.TaskSaved -= OnTaskSaved;
         details.Dispose();
 
+        OnPropertyChanged(nameof(ShowSectionHeading));
         OnPropertyChanged(nameof(CurrentPageContent));
 
         if (!_disposed && IsDatabaseReady && !_navigation.IsTaskOpen)
