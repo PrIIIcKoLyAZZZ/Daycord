@@ -281,9 +281,15 @@
     <data name="ReportsMoveUp"><value>Переместить вверх</value></data>
     <data name="ReportsMoveDown"><value>Переместить вниз</value></data>
     <data name="ReportsUnsavedChanges"><value>Несохранённые изменения</value></data>
-    <data name="ReportsSaveColumnSettings"><value>Сохранить настройки столбцов</value></data>
+    <data name="ReportsSaveColumnSettings"><value>Сохранить настройки пресета</value></data>
     <data name="ReportsNoReportRows"><value>За выбранный период нет строк для отчёта.</value></data>
     <data name="ReportsPresetFailed"><value>Не удалось загрузить или сохранить пресеты: {0}</value></data>
+
+    <!-- Формат длительности в Excel (DC-51) -->
+    <data name="ReportsTimeFormat"><value>Формат времени</value></data>
+    <data name="ReportsHoursAndMinutesFormat"><value>Часы и минуты — 03:30</value></data>
+    <data name="ReportsDecimalHoursFormat"><value>Десятичные часы — 3,5</value></data>
+    <data name="ReportsTextDurationFormat"><value>Текстовый формат — 3 ч. 30 м.</value></data>
 
     <!-- Backup & Restore (DC-014) -->
     <data name="BackupSectionTitle"><value>Резервное копирование и восстановление</value></data>

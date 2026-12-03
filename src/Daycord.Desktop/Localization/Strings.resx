@@ -281,9 +281,15 @@
     <data name="ReportsMoveUp"><value>Move up</value></data>
     <data name="ReportsMoveDown"><value>Move down</value></data>
     <data name="ReportsUnsavedChanges"><value>Unsaved changes</value></data>
-    <data name="ReportsSaveColumnSettings"><value>Save column settings</value></data>
+    <data name="ReportsSaveColumnSettings"><value>Save preset settings</value></data>
     <data name="ReportsNoReportRows"><value>No report rows for the selected period.</value></data>
     <data name="ReportsPresetFailed"><value>Could not save or load report presets: {0}</value></data>
+
+    <!-- Excel duration format (DC-51) -->
+    <data name="ReportsTimeFormat"><value>Time format</value></data>
+    <data name="ReportsHoursAndMinutesFormat"><value>Hours and minutes — 03:30</value></data>
+    <data name="ReportsDecimalHoursFormat"><value>Decimal hours — 3.5</value></data>
+    <data name="ReportsTextDurationFormat"><value>Text duration — 3 h 30 min</value></data>
 
     <!-- Backup & Restore (DC-014) -->
     <data name="BackupSectionTitle"><value>Backup &amp; Restore</value></data>

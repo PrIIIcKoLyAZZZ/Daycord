@@ -85,7 +85,8 @@ public sealed class SqliteWorkReportPresetRepository
                     Id,
                     Name,
                     IsBuiltIn,
-                    ColumnsJson
+                    ColumnsJson,
+                    DurationFormat
                 FROM ReportPresets
                 ORDER BY
                     IsBuiltIn DESC,
@@ -151,6 +152,7 @@ public sealed class SqliteWorkReportPresetRepository
                 cancellationToken: cancellationToken));
 
         var columnsJson = SerializeColumns(preset.Columns);
+        var durationFormat = (int)preset.DurationFormat;
         var now = UtcNow();
 
         if (existingFlag.HasValue)
@@ -168,6 +170,7 @@ public sealed class SqliteWorkReportPresetRepository
                     SET
                         Name = @Name,
                         ColumnsJson = @ColumnsJson,
+                        DurationFormat = @DurationFormat,
                         UpdatedAtUtc = @UpdatedAtUtc
                     WHERE Id = @Id;
                     """,
@@ -176,6 +179,7 @@ public sealed class SqliteWorkReportPresetRepository
                         Id = id,
                         preset.Name,
                         ColumnsJson = columnsJson,
+                        DurationFormat = durationFormat,
                         UpdatedAtUtc = now
                     },
                     transaction: transaction,
@@ -198,6 +202,7 @@ public sealed class SqliteWorkReportPresetRepository
                         Name,
                         IsBuiltIn,
                         ColumnsJson,
+                        DurationFormat,
                         CreatedAtUtc,
                         UpdatedAtUtc
                     )
@@ -206,6 +211,7 @@ public sealed class SqliteWorkReportPresetRepository
                         @Name,
                         @IsBuiltIn,
                         @ColumnsJson,
+                        @DurationFormat,
                         @CreatedAtUtc,
                         @UpdatedAtUtc
                     );
@@ -216,6 +222,7 @@ public sealed class SqliteWorkReportPresetRepository
                         preset.Name,
                         IsBuiltIn = 0,
                         ColumnsJson = columnsJson,
+                        DurationFormat = durationFormat,
                         CreatedAtUtc = now,
                         UpdatedAtUtc = now
                     },
@@ -355,6 +362,7 @@ public sealed class SqliteWorkReportPresetRepository
 
         // Never overwrite or rename a custom preset if it
         // already uses the reserved built-in display name.
+
         var conflictingName = await connection.ExecuteScalarAsync<int>(
             new CommandDefinition(
                 """
@@ -385,6 +393,7 @@ public sealed class SqliteWorkReportPresetRepository
                 SET
                     Name = @Name,
                     ColumnsJson = @ColumnsJson,
+                    DurationFormat = @DurationFormat,
                     UpdatedAtUtc = @UpdatedAtUtc
                 WHERE Id = @Id
                   AND IsBuiltIn = 1;
@@ -395,6 +404,7 @@ public sealed class SqliteWorkReportPresetRepository
                     defaultPreset.Name,
                     ColumnsJson = SerializeColumns(
                         defaultPreset.Columns),
+                    DurationFormat = (int)defaultPreset.DurationFormat,
                     UpdatedAtUtc = UtcNow()
                 },
                 transaction: transaction,
@@ -439,11 +449,21 @@ public sealed class SqliteWorkReportPresetRepository
                 $"Preset '{record.Id}' has invalid column data.");
         }
 
+        var durationFormat =
+            (WorkReportDurationFormat)record.DurationFormat;
+
+        if (!Enum.IsDefined(durationFormat))
+        {
+            throw new InvalidOperationException(
+                $"Preset '{record.Id}' has an invalid duration format.");
+        }
+
         return new WorkReportPreset(
             Guid.Parse(record.Id),
             record.Name,
             record.IsBuiltIn == 1,
-            columns);
+            columns,
+            durationFormat);
     }
 
     private static string SerializeColumns(
@@ -479,5 +499,7 @@ public sealed class SqliteWorkReportPresetRepository
         public int IsBuiltIn { get; set; }
 
         public string ColumnsJson { get; set; } = string.Empty;
+
+        public int DurationFormat { get; set; }
     }
 }

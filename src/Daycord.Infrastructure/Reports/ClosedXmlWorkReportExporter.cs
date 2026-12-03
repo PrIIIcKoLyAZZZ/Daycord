@@ -10,9 +10,14 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
 {
     private const int MaxExcelRows = 1_048_576;
     private const int MaxExcelTextLength = 32_767;
-    private const double MinutesPerDay = 1440.0;
 
-    private const string DurationFormat = "[h]:mm";
+    private const double MinutesPerDay = 1440.0;
+    private const double MinutesPerHour = 60.0;
+
+    private const string HoursAndMinutesFormat = "[hh]:mm";
+    private const string DecimalHoursFormat = "0.####";
+    private const string WholeHoursFormat = "General";
+    private const string TextDurationFormat = "@";
     private const string DateFormat = "dd.mm.yyyy";
 
     private static readonly CultureInfo Russian =
@@ -47,7 +52,9 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
     private readonly record struct ReportLabels(
         CultureInfo MonthCulture,
         string MonthTotalPrefix,
-        string PeriodTotal);
+        string PeriodTotal,
+        string HourUnit,
+        string MinuteUnit);
 
     private static ReportLabels GetLabels(string? language)
     {
@@ -59,11 +66,15 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
             ? new ReportLabels(
                 Russian,
                 "Итого за ",
-                "Итого за период")
+                "Итого за период",
+                "ч.",
+                "м.")
             : new ReportLabels(
                 English,
                 "Total for ",
-                "Total for the period");
+                "Total for the period",
+                "h",
+                "min");
     }
 
     public async Task ExportAsync(
@@ -86,8 +97,8 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
         cancellationToken.ThrowIfCancellationRequested();
 
         // Snapshot the selected language once per export.
-        // Standard column tokens and summary labels must
-        // never be localized in different languages.
+        // Standard column tokens, duration units and summary
+        // labels must never be localized in different languages.
         var language = _getLanguage();
         var labels = GetLabels(language);
 
@@ -107,7 +118,8 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
             preset.Id,
             preset.Name,
             preset.IsBuiltIn,
-            localizedColumns);
+            localizedColumns,
+            preset.DurationFormat);
 
         using var buffer = await Task.Run(
             () => BuildWorkbook(
@@ -135,6 +147,7 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
         CancellationToken cancellationToken)
     {
         var columns = preset.Columns;
+        var durationFormat = preset.DurationFormat;
 
         if (columns.Count == 0)
         {
@@ -188,7 +201,11 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
         using var workbook = new XLWorkbook();
         var sheet = workbook.Worksheets.Add("Work Log");
 
-        ConfigureSheet(sheet, columns);
+        ConfigureSheet(
+            sheet,
+            columns,
+            durationFormat);
+
         WriteHeader(sheet, columns);
 
         var nextRow = 2;
@@ -229,7 +246,9 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
                         sheet,
                         nextRow,
                         columns,
-                        entry);
+                        entry,
+                        durationFormat,
+                        labels);
 
                     nextRow++;
                 }
@@ -274,6 +293,8 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
                     monthRows,
                     firstMonthRow,
                     lastMonthRow,
+                    durationFormat,
+                    labels,
                     sourceSubtotalRows: null);
 
                 subtotalRows.Add(nextRow);
@@ -294,6 +315,8 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
             rows,
             firstDataRow: 2,
             lastDataRow: nextRow - 1,
+            durationFormat: durationFormat,
+            labels: labels,
             sourceSubtotalRows:
                 isMultiMonth ? subtotalRows : null);
 
@@ -318,7 +341,8 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
 
     private static void ConfigureSheet(
         IXLWorksheet sheet,
-        IReadOnlyList<WorkReportColumn> columns)
+        IReadOnlyList<WorkReportColumn> columns,
+        WorkReportDurationFormat durationFormat)
     {
         sheet.ShowGridLines = false;
         sheet.SheetView.FreezeRows(1);
@@ -352,7 +376,7 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
             else if (IsTimeField(field))
             {
                 column.Style.NumberFormat.Format =
-                    DurationFormat;
+                    GetDurationNumberFormat(durationFormat);
             }
             else
             {
@@ -362,6 +386,13 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
 
         if (columns.Count == 1 &&
             IsTimeField(columns[0].Field))
+        {
+            sheet.Column(1).Width = 34;
+        }
+
+        if (durationFormat ==
+                WorkReportDurationFormat.TextDuration &&
+            columns.All(column => IsTimeField(column.Field)))
         {
             sheet.Column(1).Width = 34;
         }
@@ -415,7 +446,9 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
         IXLWorksheet sheet,
         int rowIndex,
         IReadOnlyList<WorkReportColumn> columns,
-        WorkReportRow row)
+        WorkReportRow row,
+        WorkReportDurationFormat durationFormat,
+        ReportLabels labels)
     {
         var cellRange = sheet.Range(
             rowIndex,
@@ -468,13 +501,17 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
                 case WorkReportField.PlannedTime:
                     WriteDuration(
                         cell,
-                        row.PlannedMinutes);
+                        row.PlannedMinutes,
+                        durationFormat,
+                        labels);
                     break;
 
                 case WorkReportField.ActualTime:
                     WriteDuration(
                         cell,
-                        row.ActualMinutes);
+                        row.ActualMinutes,
+                        durationFormat,
+                        labels);
                     break;
 
                 default:
@@ -524,6 +561,8 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
         IReadOnlyList<WorkReportRow> rows,
         int firstDataRow,
         int lastDataRow,
+        WorkReportDurationFormat durationFormat,
+        ReportLabels labels,
         IReadOnlyList<int>? sourceSubtotalRows)
     {
         var range = sheet.Range(
@@ -578,6 +617,7 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
         }
 
         var firstTimeColumn = 0;
+        var firstTimeNumberFormat = string.Empty;
 
         for (var i = 0; i < columns.Count; i++)
         {
@@ -591,17 +631,34 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
                 rowIndex,
                 columnNumber);
 
-            if (firstTimeColumn == 0)
-                firstTimeColumn = columnNumber;
-
             var totalMinutes = rows.Sum(row =>
                 field == WorkReportField.PlannedTime
                     ? row.PlannedMinutes ?? 0L
                     : row.ActualMinutes ?? 0L);
 
-            if (rows.Count == 0)
+            // Select the display format from the exact source
+            // duration, not from a floating-point formula result.
+            var numberFormat = GetDurationNumberFormat(
+                durationFormat,
+                totalMinutes);
+
+            if (firstTimeColumn == 0)
             {
-                cell.SetValue(0d);
+                firstTimeColumn = columnNumber;
+                firstTimeNumberFormat = numberFormat;
+            }
+
+            // Text durations cannot be summed by Excel.
+            // Their totals are calculated from source minutes.
+            if (durationFormat ==
+                    WorkReportDurationFormat.TextDuration ||
+                rows.Count == 0)
+            {
+                WriteDuration(
+                    cell,
+                    totalMinutes,
+                    durationFormat,
+                    labels);
             }
             else if (sourceSubtotalRows is not null)
             {
@@ -610,7 +667,7 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
                         sheet.Cell(
                             row,
                             columnNumber)
-                        .Address.ToString())
+                            .Address.ToString())
                     .ToArray();
 
                 var formula =
@@ -625,8 +682,11 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
                 }
                 else
                 {
-                    cell.SetValue(
-                        totalMinutes / MinutesPerDay);
+                    WriteDuration(
+                        cell,
+                        totalMinutes,
+                        durationFormat,
+                        labels);
                 }
             }
             else if (firstDataRow <= lastDataRow)
@@ -646,27 +706,99 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
             }
             else
             {
-                cell.SetValue(
-                    totalMinutes / MinutesPerDay);
+                WriteDuration(
+                    cell,
+                    totalMinutes,
+                    durationFormat,
+                    labels);
             }
 
             cell.Style.NumberFormat.Format =
-                DurationFormat;
+                numberFormat;
         }
 
-        if (labelColumn == 0 &&
-            firstTimeColumn > 0)
+        // Duration-only presets have no separate label column.
+        // Preserve numeric cells by using a custom number format.
+        // Text durations include the label in the cell value.
+        if (labelColumn == 0 && firstTimeColumn > 0)
         {
-            sheet.Cell(rowIndex, firstTimeColumn)
-                .Style.NumberFormat.Format =
-                    $"\"{label}\" [h]:mm";
+            var cell = sheet.Cell(
+                rowIndex,
+                firstTimeColumn);
+
+            if (durationFormat ==
+                WorkReportDurationFormat.TextDuration)
+            {
+                WriteText(
+                    cell,
+                    $"{label} {cell.GetString()}");
+
+                cell.Style.Alignment.WrapText = true;
+                sheet.Row(rowIndex).Height = 44;
+            }
+            else
+            {
+                cell.Style.NumberFormat.Format =
+                    $"\"{label}\" " +
+                    firstTimeNumberFormat;
+            }
         }
+    }
+
+    private static string GetDurationNumberFormat(
+        WorkReportDurationFormat durationFormat,
+        long? minutes = null)
+    {
+        return durationFormat switch
+        {
+            WorkReportDurationFormat.HoursAndMinutes =>
+                HoursAndMinutesFormat,
+
+            // The optional decimal placeholders in "0.####"
+            // do not suppress the decimal separator itself.
+            // Whole hours therefore use a separate format.
+            WorkReportDurationFormat.DecimalHours =>
+                minutes.HasValue && minutes.Value % 60 != 0
+                    ? DecimalHoursFormat
+                    : WholeHoursFormat,
+
+            WorkReportDurationFormat.TextDuration =>
+                TextDurationFormat,
+
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(durationFormat))
+        };
+    }
+
+    private static string FormatTextDuration(
+        long minutes,
+        ReportLabels labels)
+    {
+        var hours = minutes / 60;
+        var remainingMinutes = minutes % 60;
+
+        if (hours == 0)
+        {
+            return $"{remainingMinutes} {labels.MinuteUnit}";
+        }
+
+        if (remainingMinutes == 0)
+        {
+            return $"{hours} {labels.HourUnit}";
+        }
+
+        return $"{hours} {labels.HourUnit} " +
+               $"{remainingMinutes} {labels.MinuteUnit}";
     }
 
     private static void WriteDuration(
         IXLCell cell,
-        long? minutes)
+        long? minutes,
+        WorkReportDurationFormat durationFormat,
+        ReportLabels labels)
     {
+        // Missing duration remains an empty cell.
+        // An explicitly recorded zero remains zero.
         if (!minutes.HasValue)
             return;
 
@@ -676,11 +808,35 @@ public sealed class ClosedXmlWorkReportExporter : IWorkReportExporter
                 "Report durations must not be negative.");
         }
 
-        cell.SetValue(
-            minutes.Value / MinutesPerDay);
+        switch (durationFormat)
+        {
+            case WorkReportDurationFormat.HoursAndMinutes:
+                cell.SetValue(
+                    minutes.Value / MinutesPerDay);
+                break;
+
+            case WorkReportDurationFormat.DecimalHours:
+                cell.SetValue(
+                    minutes.Value / MinutesPerHour);
+                break;
+
+            case WorkReportDurationFormat.TextDuration:
+                WriteText(
+                    cell,
+                    FormatTextDuration(
+                        minutes.Value,
+                        labels));
+                return;
+
+            default:
+                throw new ArgumentOutOfRangeException(
+                    nameof(durationFormat));
+        }
 
         cell.Style.NumberFormat.Format =
-            DurationFormat;
+            GetDurationNumberFormat(
+                durationFormat,
+                minutes.Value);
     }
 
     private static void WriteText(

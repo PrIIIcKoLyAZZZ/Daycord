@@ -84,6 +84,18 @@ public sealed class ReportUiLabels : ObservableObject
     public string SaveColumnSettings =>
         Text("ReportsSaveColumnSettings");
 
+    public string TimeFormat =>
+        Text("ReportsTimeFormat");
+
+    public string HoursAndMinutesFormat =>
+        Text("ReportsHoursAndMinutesFormat");
+
+    public string DecimalHoursFormat =>
+        Text("ReportsDecimalHoursFormat");
+
+    public string TextDurationFormat =>
+        Text("ReportsTextDurationFormat");
+
     public string NoReportRows =>
         Text("ReportsNoReportRows");
 
@@ -162,6 +174,12 @@ public sealed class ReportUiLabels : ObservableObject
 
         OnPropertyChanged(nameof(UnsavedChanges));
         OnPropertyChanged(nameof(SaveColumnSettings));
+
+        OnPropertyChanged(nameof(TimeFormat));
+        OnPropertyChanged(nameof(HoursAndMinutesFormat));
+        OnPropertyChanged(nameof(DecimalHoursFormat));
+        OnPropertyChanged(nameof(TextDurationFormat));
+
         OnPropertyChanged(nameof(NoReportRows));
 
         OnPropertyChanged(nameof(DefaultPreset));

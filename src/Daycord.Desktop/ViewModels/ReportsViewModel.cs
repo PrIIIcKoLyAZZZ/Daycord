@@ -58,6 +58,9 @@ public sealed partial class ReportsViewModel :
     private string _presetNameDraft = string.Empty;
     private string _newPresetName = string.Empty;
 
+    private WorkReportDurationFormat _durationFormatDraft =
+        WorkReportDurationFormat.HoursAndMinutes;
+
     public ReportsViewModel(
         WorkReportService reports,
         WorkReportPresetService presetService,
@@ -462,6 +465,32 @@ public sealed partial class ReportsViewModel :
         }
     }
 
+    // The ComboBox uses the stable order of duration formats.
+    // Localized captions do not participate in preset persistence.
+    public int DurationFormatIndex
+    {
+        get => (int)_durationFormatDraft;
+        set
+        {
+            if (!CanManagePresets() ||
+                !Enum.IsDefined(
+                    (WorkReportDurationFormat)value))
+            {
+                return;
+            }
+
+            if (SetProperty(
+                    ref _durationFormatDraft,
+                    (WorkReportDurationFormat)value))
+            {
+                RefreshEditorDirty();
+            }
+        }
+    }
+
+    public bool CanEditDurationFormat =>
+        CanManagePresets();
+
     public string NewPresetName
     {
         get => _newPresetName;
@@ -572,7 +601,10 @@ public sealed partial class ReportsViewModel :
         }
 
         _presetNameDraft = preset.Name;
+        _durationFormatDraft = preset.DurationFormat;
+
         OnPropertyChanged(nameof(PresetNameDraft));
+        OnPropertyChanged(nameof(DurationFormatIndex));
 
         RefreshEditorDirty();
     }
@@ -616,6 +648,9 @@ public sealed partial class ReportsViewModel :
                     StringComparison.Ordinal)
                 ||
                 !_selectedPreset.Columns.SequenceEqual(columns)
+                ||
+                _durationFormatDraft !=
+                    _selectedPreset.DurationFormat
             );
 
         if (_hasUnsavedChanges != changed)
@@ -624,7 +659,7 @@ public sealed partial class ReportsViewModel :
             OnPropertyChanged(nameof(HasUnsavedChanges));
         }
 
-        // Editing Excel columns must not invalidate report statistics.
+        // Editing Excel settings must not invalidate report statistics.
         RefreshCommands();
     }
 
@@ -652,6 +687,7 @@ public sealed partial class ReportsViewModel :
             current.Id,
             PresetNameDraft,
             ValidateEditedColumns(),
+            _durationFormatDraft,
             cancellationToken);
     }
 
@@ -755,6 +791,7 @@ public sealed partial class ReportsViewModel :
             var state = await _presetService.CreatePresetAsync(
                 name,
                 ValidateEditedColumns(),
+                _durationFormatDraft,
                 token);
 
             var created = state.Presets.First(
@@ -1129,7 +1166,7 @@ public sealed partial class ReportsViewModel :
             NotifyExportStatus();
         }
         catch (OperationCanceledException)
-            when (source.IsCancellationRequested)
+            when (source.Token.IsCancellationRequested)
         {
         }
         catch (Exception error)
@@ -1298,6 +1335,7 @@ public sealed partial class ReportsViewModel :
         ExportCommand.NotifyCanExecuteChanged();
 
         OnPropertyChanged(nameof(CanDeleteSelectedPreset));
+        OnPropertyChanged(nameof(CanEditDurationFormat));
     }
 
     public void Dispose()
