@@ -36,6 +36,7 @@ public partial class TerminalView : UserControl
             Required<DaycordCalendarView>("SharedCalendar");
 
         _calendar.DateSelected += OnCalendarDateSelected;
+        _calendar.DateToggled += OnCalendarDateToggled;
 
         AttachedToVisualTree += (_, _) =>
         {
@@ -115,18 +116,14 @@ public partial class TerminalView : UserControl
             return;
         }
 
-        if (e.PropertyName is
-            nameof(TerminalViewModel.CalendarCulture) or
-            nameof(TerminalViewModel.DateInputText))
+        if (e.PropertyName is nameof(TerminalViewModel.CalendarCulture) or nameof(TerminalViewModel.CalendarDates))
         {
-            DateTime? selectedDate =
-                viewModel.TryResolveDate(out var date)
-                    ? date
-                    : null;
-
-            _calendar.Refresh(
-                selectedDate,
-                viewModel.CalendarCulture);
+            var dates = viewModel.CalendarDates;
+            _calendar.RefreshMultiple(
+                dates,
+                dates.Count > 0 ? dates[^1].ToDateTime(TimeOnly.MinValue) : null,
+                viewModel.CalendarCulture,
+                viewModel.CalendarSelectionHint(DaycordCalendarView.SelectionModifierLabel));
         }
     }
 
@@ -143,17 +140,23 @@ public partial class TerminalView : UserControl
             return;
         }
 
-        DateTime? selectedDate =
-            viewModel.TryResolveDate(out var date)
-                ? date
-                : null;
+        var dates = viewModel.CalendarDates;
+        DateTime? selectedDate = dates.Count > 0 ? dates[^1].ToDateTime(TimeOnly.MinValue) : null;
 
         _calendar.Open(
             placementTarget: _dateSegment,
             anchorDate: viewModel.CalendarAnchorDate,
             selectedDate: selectedDate,
             culture: viewModel.CalendarCulture,
-            placement: PlacementMode.TopEdgeAlignedLeft);
+            placement: PlacementMode.TopEdgeAlignedLeft,
+            selectedDates: dates,
+            selectionHint: viewModel.CalendarSelectionHint(DaycordCalendarView.SelectionModifierLabel));
+    }
+
+    private void OnCalendarDateToggled(DateOnly date)
+    {
+        if (_connectedViewModel is { CanEditForm: true } viewModel)
+            viewModel.ToggleCalendarDate(date);
     }
 
     private void OnCalendarDateSelected(

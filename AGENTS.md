@@ -28,3 +28,15 @@ Daycord is a local-first desktop app for task management, time planning and trac
 - For context recovery, use [the project knowledge index](docs/ai/README.md) and read only relevant notes. Simple tasks need no context recovery.
 - Reuse verified findings. Repeat searches with another tool only for a concrete reason, and reload files only when needed. Bound tool output and call hierarchy depth.
 - Keep reports concise and preserve correctness and verification quality.
+
+## YouTrack Integration
+
+- Use the daycord-youtrack Skill for YouTrack operations.
+- Retrieve issue requirements through YouTrack MCP when
+  an issue ID is provided.
+- All agent-authored YouTrack content must be written
+  in clear, professional Russian.
+- Create or update issues and articles, and publish comments,
+  only within the user's authorized scope.
+- Never delete YouTrack content or change access permissions.
+- Preserve private tracker data and repository security rules.

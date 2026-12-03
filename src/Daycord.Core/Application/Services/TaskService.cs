@@ -19,13 +19,37 @@ public sealed class TaskService
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        var created = await CreateTasksAsync(request, [request.TaskDate], cancellationToken);
+        return created[0];
+    }
+
+    public Task<IReadOnlyList<TaskItem>> CreateBatchAsync(
+        CreateTaskRequest request,
+        IReadOnlyCollection<DateOnly> dates,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(dates);
+        var uniqueDates = dates.Distinct().Order().Select(date => (DateOnly?)date).ToArray();
+        if (uniqueDates.Length == 0)
+            throw new ArgumentException("At least one task date is required.", nameof(dates));
+
+        return CreateTasksAsync(request, uniqueDates, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<TaskItem>> CreateTasksAsync(
+        CreateTaskRequest request,
+        IReadOnlyList<DateOnly?> dates,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
 
-        ValidateTaskDate(request.TaskDate);
+        foreach (var date in dates)
+            ValidateTaskDate(date);
+
         ValidatePlannedMinutes(request.PlannedMinutes);
 
-        if (request.PlannedMinutes.HasValue &&
-            !request.TaskDate.HasValue)
+        if (request.PlannedMinutes.HasValue && dates.Contains(null))
         {
             throw new ArgumentException(
                 "A task date is required when planned time is specified.",
@@ -59,48 +83,47 @@ public sealed class TaskService
         }
 
         var now = DateTime.UtcNow;
+        var tasks = new List<TaskItem>(dates.Count);
+        var creations = new List<TaskCreation>(dates.Count);
 
-        var task = new TaskItem
+        foreach (var date in dates)
         {
-            Id = Guid.NewGuid(),
-            TaskDate = request.TaskDate,
-            TaskNumber = taskNumber,
-            Title = title,
-            ShortDescription = request.ShortDescription,
-            DescriptionMarkdown = request.DescriptionMarkdown,
-            StatusId = status.Id,
-            CreatedAtUtc = now,
-            UpdatedAtUtc = now,
-            CompletedAtUtc = status.IsCompleted ? now : null
-        };
-
-        if (request.PlannedMinutes is int plannedMinutes)
-        {
-            var plannedDate = request.TaskDate
-                ?? throw new InvalidOperationException(
-                    "Planned time requires a task date.");
-
-            var planningPeriod = new PlanningPeriod
+            var task = new TaskItem
             {
                 Id = Guid.NewGuid(),
-                TaskId = task.Id,
-                PlannedDate = plannedDate,
-                PlannedMinutes = plannedMinutes
+                TaskDate = date,
+                TaskNumber = taskNumber,
+                Title = title,
+                ShortDescription = request.ShortDescription,
+                DescriptionMarkdown = request.DescriptionMarkdown,
+                StatusId = status.Id,
+                CreatedAtUtc = now,
+                UpdatedAtUtc = now,
+                CompletedAtUtc = status.IsCompleted ? now : null
             };
 
-            await _repository.CreateWithPlanningAsync(
-                task,
-                planningPeriod,
-                cancellationToken);
-        }
-        else
-        {
-            await _repository.CreateAsync(
-                task,
-                cancellationToken);
+            var period = request.PlannedMinutes is int minutes && date is DateOnly plannedDate
+                ? new PlanningPeriod
+                {
+                    Id = Guid.NewGuid(),
+                    TaskId = task.Id,
+                    PlannedDate = plannedDate,
+                    PlannedMinutes = minutes
+                }
+                : null;
+
+            tasks.Add(task);
+            creations.Add(new TaskCreation(task, period));
         }
 
-        return task;
+        if (creations.Count > 1)
+            await _repository.CreateBatchAsync(creations, cancellationToken);
+        else if (creations[0].PlanningPeriod is { } initialPeriod)
+            await _repository.CreateWithPlanningAsync(tasks[0], initialPeriod, cancellationToken);
+        else
+            await _repository.CreateAsync(tasks[0], cancellationToken);
+
+        return tasks;
     }
 
     public async Task<TaskItem?> GetByIdAsync(

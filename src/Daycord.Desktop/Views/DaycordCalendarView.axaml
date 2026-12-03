@@ -184,10 +184,21 @@
                         Background="{DynamicResource SecondaryText}"
                         Opacity="0.25" />
 
-                <!-- Today action -->
-                <Button x:Name="TodayButton"
-                        Classes="dc-today"
-                        Click="OnTodayClick" />
+                <Grid ColumnDefinitions="Auto,*">
+                    <Button x:Name="TodayButton"
+                            Classes="dc-today"
+                            Click="OnTodayClick" />
+                    <TextBlock x:Name="SelectionHint"
+                               Grid.Column="1"
+                               Margin="6,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource SecondaryText}"
+                               FontSize="11"
+                               LineHeight="13"
+                               TextWrapping="Wrap"
+                               IsHitTestVisible="False"
+                               IsVisible="False" />
+                </Grid>
 
             </StackPanel>
         </Border>
