@@ -46,14 +46,65 @@ class ReviewTests(unittest.TestCase):
 
     def test_verdict_and_inline(self):
         finding = {"priority": "P2", "path": "a.cs", "line": 2, "body": "Bug and fix"}
-        p = r.full_payload({"summary": "Static only", "findings": [finding]}, {"a.cs": {"RIGHT": {2}}})
+        p = r.full_payload({"summary": "Static only", "findings": [finding]}, {"a.cs": {"RIGHT": {2}}}, HEAD, BASE)
         self.assertEqual(p["event"], "REQUEST_CHANGES")
         self.assertEqual(p["comments"][0]["line"], 2)
-        p = r.full_payload({"summary": "Static only", "findings": [{**finding, "priority": "P3"}]}, {})
+        p = r.full_payload({"summary": "Static only", "findings": [{**finding, "priority": "P3"}]}, {}, HEAD, BASE)
         self.assertEqual(p["event"], "APPROVE")
         self.assertEqual(p["comments"], [])
         with self.assertRaises(r.Stop):
-            r.full_payload({"summary": "x", "findings": [{**finding, "priority": "P9"}]}, {})
+            r.full_payload({"summary": "x", "findings": [{**finding, "priority": "P9"}]}, {}, HEAD, BASE)
+
+    def test_p3_changed_line_is_summary_only(self):
+        finding = {"priority": "P3", "path": "a.cs", "line": 2, "body": "Optional improvement"}
+        p = r.full_payload({"summary": "Reviewed", "findings": [finding, finding]},
+                           {"a.cs": {"RIGHT": {2}}}, HEAD, BASE)
+        self.assertEqual(p["event"], "APPROVE")
+        self.assertEqual(p["comments"], [])
+        self.assertIn("Non-blocking suggestions", p["body"])
+        self.assertIn(f"https://github.com/{r.REPO}/blob/{HEAD}/a.cs#L2", p["body"])
+        self.assertEqual(p["body"].count("[P3] Optional improvement"), 1)
+
+    def test_mixed_findings_only_blockers_are_inline(self):
+        findings = [{"priority": priority, "path": "a.cs", "line": 2, "body": priority}
+                    for priority in ("P0", "P1", "P2", "P3")]
+        p = r.full_payload({"summary": "Reviewed", "findings": findings},
+                           {"a.cs": {"RIGHT": {2}}}, HEAD, BASE)
+        self.assertEqual(p["event"], "REQUEST_CHANGES")
+        self.assertEqual([c["body"] for c in p["comments"]], ["[P0] P0", "[P1] P1", "[P2] P2"])
+        self.assertIn("[P3] P3", p["body"])
+
+    def test_p3_left_uses_pinned_comparison_not_base_blob(self):
+        finding = {"priority": "P3", "path": "a.cs", "line": 2,
+                   "side": "LEFT", "body": "Consider retaining this comment"}
+        p = r.full_payload({"summary": "Reviewed", "findings": [finding]},
+                           {"a.cs": {"LEFT": {2}}}, HEAD, BASE)
+        self.assertEqual(p["event"], "APPROVE")
+        self.assertEqual(p["comments"], [])
+        self.assertIn(f"https://github.com/{r.REPO}/compare/{BASE}...{HEAD}", p["body"])
+        self.assertNotIn(f"/blob/{BASE}/", p["body"])
+
+    def test_p3_code_url_escapes_path(self):
+        finding = {"priority": "P3", "path": "docs/Файл (1).md", "line": 42, "body": "Optional"}
+        p = r.full_payload({"summary": "Reviewed", "findings": [finding]}, {}, HEAD, BASE)
+        self.assertIn("/docs/%D0%A4%D0%B0%D0%B9%D0%BB%20%281%29.md?plain=1#L42", p["body"])
+        self.assertEqual(p["comments"], [])
+
+    def test_full_p3_publishes_one_approval_without_threads(self):
+        finding = {"priority": "P3", "path": "a.cs", "line": 2, "body": "Optional"}
+        data = {"summary": "Reviewed", "findings": [finding]}
+        with patch.object(r, "pull", return_value=PR), patch.object(r, "reviews", return_value=[]), \
+                patch.object(r, "complete_diff", return_value=(RAW, {"a.cs": {"RIGHT": {2}}})), \
+                patch.object(r, "api", return_value=approved()) as api:
+            result = r.publish("secret", 7, HEAD, BASE, "full", data)
+            posts = [call for call in api.call_args_list if call.args[0] == "POST"]
+            self.assertEqual(len(posts), 1)
+            sent = posts[0].args[3]
+            self.assertEqual(sent["commit_id"], HEAD)
+            self.assertEqual(sent["event"], "APPROVE")
+            self.assertEqual(sent["comments"], [])
+            self.assertIn("Non-blocking suggestions", sent["body"])
+            self.assertEqual(result["state"], "APPROVED")
 
     def test_pr_guards(self):
         for p in ({**PR, "number": 8}, {**PR, "state": "closed"}, {**PR, "draft": True},
