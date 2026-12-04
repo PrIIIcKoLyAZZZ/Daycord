@@ -40,12 +40,4 @@
     <Style Selector="Grid.task-delete-overlay Button.task-action">
         <Setter Property="FocusAdorner" Value="{x:Null}" />
     </Style>
-
-    <Style Selector="Grid.task-delete-overlay Button.task-confirm">
-        <Setter Property="FocusAdorner" Value="{x:Null}" />
-    </Style>
-
-    <Style Selector="Grid.task-delete-overlay Button.task-confirm:focus-visible">
-        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryText}" />
-    </Style>
 </Styles>

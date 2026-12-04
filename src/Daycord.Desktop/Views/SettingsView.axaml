@@ -1,10 +1,10 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Daycord.Desktop.Controls"
              xmlns:vm="using:Daycord.Desktop.ViewModels"
              xmlns:views="using:Daycord.Desktop.Views"
              x:Class="Daycord.Desktop.Views.SettingsView"
-             x:DataType="vm:SettingsViewModel"
-             Background="{DynamicResource Background}">
+             x:DataType="vm:SettingsViewModel">
 
     <UserControl.Styles>
         <Style Selector="ComboBox.settings-select">
@@ -16,10 +16,10 @@
         </Style>
     </UserControl.Styles>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
+    <controls:ShellScrollViewer Classes="shell-scroll" VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled">
 
-        <Grid Margin="30,26,30,36">
+        <Grid Margin="30,90,30,36">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" MaxWidth="760"/>
             </Grid.ColumnDefinitions>
@@ -116,7 +116,7 @@
                                      Text="{Binding DurationInput, Mode=TwoWay}"
                                      PlaceholderText="8h"/>
 
-                            <Button Classes="settings-primary-action primary-action"
+                            <Button Theme="{StaticResource PrimaryActionButton}"
                                     Content="{Binding SaveDurationLabel}"
                                     Command="{Binding SaveDurationCommand}"
                                     IsEnabled="{Binding CanSaveDuration}"/>
@@ -148,5 +148,5 @@
 
             </StackPanel>
         </Grid>
-    </ScrollViewer>
+    </controls:ShellScrollViewer>
 </UserControl>

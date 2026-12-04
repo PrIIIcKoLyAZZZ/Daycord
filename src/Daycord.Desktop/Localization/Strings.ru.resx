@@ -151,7 +151,7 @@
     <data name="TaskDetailsBatchPlanHint"><value>Это время будет запланировано для каждой создаваемой задачи.</value></data>
     <data name="TaskDetailsInitialPlan"><value>Начальное плановое время</value></data>
     <data name="TaskDetailsTitlePrompt"><value>Введите название задачи</value></data>
-    <data name="TaskDetailsTitleEdit"><value>Изменить название задачи</value></data>
+    <data name="TaskDetailsTitleEdit"><value>Нажмите, чтобы изменить название</value></data>
     <data name="TaskDetailsFinishEditing"><value>Готово</value></data>
     <data name="TaskDetailsActualTotal"><value>Фактическое время</value></data>
     <data name="TaskDetailsPlanningHeading"><value>Плановые периоды</value></data>

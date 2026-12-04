@@ -1,81 +1,198 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Daycord.Desktop.Controls">
     <Styles.Resources>
         <ControlTheme x:Key="NavigationBackButton" TargetType="Button">
-            <Setter Property="Width" Value="36"/>
-            <Setter Property="Height" Value="36"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="Padding" Value="0"/>
             <Setter Property="FocusAdorner" Value="{x:Null}"/>
             <Setter Property="Template">
                 <ControlTemplate>
                     <Border x:Name="BackSurface" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{TemplateBinding CornerRadius}">
+                            CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
                         <Border.Transitions>
                             <Transitions>
                                 <BrushTransition Property="Background" Duration="0:0:0.17"/>
                             </Transitions>
                         </Border.Transitions>
-                        <Path x:Name="BackArrow" Data="{StaticResource CalendarPreviousMonthIcon}"
-                              Stroke="{TemplateBinding Foreground}" StrokeThickness="1.8" StrokeLineCap="Round"
-                              Width="12" Height="15" Stretch="Uniform"
-                              HorizontalAlignment="Center" VerticalAlignment="Center"
-                              IsHitTestVisible="False" RenderTransform="translateX(0px)">
-                            <Path.Transitions>
-                                <Transitions>
-                                    <TransformOperationsTransition Property="RenderTransform"
-                                                                   Duration="0:0:0.17" Easing="CubicEaseOut"/>
-                                </Transitions>
-                            </Path.Transitions>
-                        </Path>
+                        <StackPanel Orientation="Horizontal" Spacing="7"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path x:Name="BackArrow" Data="{StaticResource PreviousChevronIcon}"
+                                  Stroke="{TemplateBinding Foreground}" StrokeThickness="1.8" StrokeLineCap="Round"
+                                  Width="12" Height="15" Stretch="Uniform"
+                                  VerticalAlignment="Center" IsHitTestVisible="False"
+                                  RenderTransform="translateX(0px)">
+                                <Path.Transitions>
+                                    <Transitions>
+                                        <TransformOperationsTransition Property="RenderTransform"
+                                                                       Duration="0:0:0.17" Easing="CubicEaseOut"/>
+                                    </Transitions>
+                                </Path.Transitions>
+                            </Path>
+                            <ContentPresenter x:Name="BackLabel" IsVisible="False" VerticalAlignment="Center"
+                                              Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              RecognizesAccessKey="True"/>
+                        </StackPanel>
                     </Border>
                 </ControlTemplate>
             </Setter>
+            <Style Selector="^:not(.compact):not(.with-label)">
+                <Setter Property="Width" Value="36"/>
+                <Setter Property="Height" Value="36"/>
+            </Style>
+            <Style Selector="^.compact">
+                <Setter Property="Width" Value="30"/>
+                <Setter Property="Height" Value="30"/>
+            </Style>
+            <Style Selector="^.with-label">
+                <Setter Property="MinHeight" Value="37"/>
+                <Setter Property="Padding" Value="13,8"/>
+            </Style>
+            <Style Selector="^.with-label /template/ ContentPresenter#BackLabel">
+                <Setter Property="IsVisible" Value="True"/>
+            </Style>
             <Style Selector="^:pointerover:not(:disabled) /template/ Border#BackSurface">
                 <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}"/>
             </Style>
-            <Style Selector="^:pointerover:not(:disabled) /template/ Path#BackArrow">
+            <Style Selector="^.forward /template/ Path#BackArrow">
+                <Setter Property="Data" Value="{StaticResource CalendarNextMonthIcon}"/>
+            </Style>
+            <Style Selector="^:pointerover:not(:disabled):not(.forward) /template/ Path#BackArrow">
                 <Setter Property="RenderTransform" Value="translateX(-3.5px)"/>
+            </Style>
+            <Style Selector="^.forward:pointerover:not(:disabled) /template/ Path#BackArrow">
+                <Setter Property="RenderTransform" Value="translateX(3.5px)"/>
             </Style>
             <Style Selector="^:pressed:not(:disabled) /template/ Border#BackSurface">
                 <Setter Property="Background" Value="{DynamicResource SidebarSelectedHoverBackground}"/>
             </Style>
             <Style Selector="^:focus-visible /template/ Border#BackSurface">
-                <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource NavigationAccent}"/>
             </Style>
             <Style Selector="^:disabled">
                 <Setter Property="Opacity" Value="0.5"/>
             </Style>
         </ControlTheme>
+
+        <ControlTheme x:Key="EditableHeadingButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FocusAdorner" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="7" Padding="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="BorderBrush" Value="{DynamicResource NavigationAccent}"/>
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="PrimaryActionButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Accent}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryActionContent}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="MinHeight" Value="40"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FocusAdorner" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid>
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                          CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          RecognizesAccessKey="True"/>
+                        <Border x:Name="ActionOutline" CornerRadius="{TemplateBinding CornerRadius}"
+                                BorderThickness="1" IsHitTestVisible="False"/>
+                        <Border x:Name="ActionFocus" CornerRadius="{TemplateBinding CornerRadius}" Margin="2"
+                                BorderThickness="1" IsHitTestVisible="False"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^.compact">
+                <Setter Property="CornerRadius" Value="6"/>
+                <Setter Property="MinHeight" Value="36"/>
+                <Setter Property="Padding" Value="12,7"/>
+                <Setter Property="FontSize" Value="12"/>
+            </Style>
+            <Style Selector="^.confirmation">
+                <Setter Property="CornerRadius" Value="6"/>
+                <Setter Property="MinHeight" Value="36"/>
+                <Setter Property="Padding" Value="16,8"/>
+            </Style>
+            <Style Selector="^:pointerover:not(:disabled) /template/ Border#ActionOutline">
+                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryActionHoverOutline}"/>
+            </Style>
+            <Style Selector="^:pressed:not(:disabled) /template/ Border#ActionOutline">
+                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryActionPressedOutline}"/>
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#ActionFocus">
+                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryActionFocusOutline}"/>
+            </Style>
+            <Style Selector="^:disabled:not(.busy)">
+                <Setter Property="Opacity" Value="0.55"/>
+            </Style>
+        </ControlTheme>
     </Styles.Resources>
 
+    <Style Selector="controls|EditableHeadingText">
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+        <Setter Property="UnderlineBrush" Value="{DynamicResource EditableHeadingUnderline}"/>
+        <Setter Property="ActiveUnderlineBrush" Value="{DynamicResource NavigationAccent}"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="MaxLines" Value="1"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Foreground" Duration="0:0:0.18"/>
+                <DoubleTransition Property="UnderlineProgress" Duration="0:0:0.18"/>
+            </Transitions>
+        </Setter>
+    </Style>
+
+    <Style Selector="Button.editable-heading:pointerover:not(:disabled)">
+        <Setter Property="Cursor" Value="IBeam"/>
+    </Style>
+
+    <Style Selector="Button.editable-heading:pointerover:not(:disabled) controls|EditableHeadingText">
+        <Setter Property="Foreground" Value="{DynamicResource NavigationAccent}"/>
+        <Setter Property="UnderlineProgress" Value="1"/>
+    </Style>
+
+    <Style Selector="Button.editable-heading:disabled controls|EditableHeadingText">
+        <Setter Property="UnderlineBrush" Value="{x:Null}"/>
+    </Style>
+
+    <!-- Existing backup and recovery actions are outside the primary button migration. -->
     <Style Selector="Button.primary-action">
         <Setter Property="Background" Value="{DynamicResource Accent}"/>
         <Setter Property="Foreground" Value="{DynamicResource Background}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-    </Style>
-
-    <Style Selector="Button.task-create.primary-action, Button.compact-primary-action.primary-action">
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="6" />
-        <Setter Property="Padding" Value="12,7" />
-        <Setter Property="MinHeight" Value="36" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-
-    <Style Selector="Button.task-create.primary-action">
-        <Setter Property="Foreground" Value="{DynamicResource OnAccentText}" />
-    </Style>
-    <Style Selector="Button.task-create.primary-action:pointerover /template/ ContentPresenter#PART_ContentPresenter,
-                     Button.task-create.primary-action:pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource Accent}"/>
-        <Setter Property="Foreground" Value="{DynamicResource OnAccentText}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource OnAccentText}"/>
     </Style>
 
     <Style Selector="Button.settings-primary-action">

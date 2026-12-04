@@ -1,4 +1,53 @@
-<Styles xmlns="https://github.com/avaloniaui">
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Daycord.Desktop.Controls">
+    <Styles.Resources>
+        <!-- Keep the established translucency above y=52. Blend to opaque
+             through the shadow below the header instead of hiding that strip. -->
+        <LinearGradientBrush x:Key="ShellScrollMask" StartPoint="0,0" EndPoint="0,64">
+            <GradientStop Offset="0" Color="#12000000"/>
+            <GradientStop Offset="0.8125" Color="#20000000"/>
+            <GradientStop Offset="1" Color="Black"/>
+        </LinearGradientBrush>
+    </Styles.Resources>
+
+    <Style Selector="Border.shell-header">
+        <Setter Property="Height" Value="{x:Static controls:ApplicationShellSurface.HeaderHeight}"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="Padding" Value="30,0"/>
+        <Setter Property="Background" Value="Transparent"/>
+    </Style>
+
+    <Style Selector="Border.shell-header.with-actions">
+        <Setter Property="Padding" Value="12,5,14,5"/>
+    </Style>
+
+    <Style Selector="TextBlock.shell-section-heading, Button.shell-section-heading">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource PrimaryText}"/>
+        <Setter Property="TextElement.FontSize" Value="22"/>
+        <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
+    </Style>
+
+    <Style Selector="TextBlock.shell-section-heading">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <Style Selector="TextBlock.shell-section-heading.secondary">
+        <Setter Property="FontSize" Value="18"/>
+    </Style>
+
+    <Style Selector="ScrollViewer.shell-scroll">
+        <Setter Property="ClipToBounds" Value="True"/>
+        <Setter Property="Margin" Value="{x:Static controls:ApplicationShellSurface.ScrollViewportMargin}"/>
+        <Setter Property="OpacityMask" Value="{StaticResource ShellScrollMask}"/>
+    </Style>
+
+    <Style Selector="Border.floating-panel">
+        <Setter Property="Background" Value="{DynamicResource Surface}"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="BoxShadow" Value="0 4 10 -3 #38000000"/>
+    </Style>
     <Style Selector="Border.settings-section">
         <Setter Property="Background" Value="{DynamicResource Surface}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource SidebarSelectedBackground}"/>

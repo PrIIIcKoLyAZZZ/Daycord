@@ -84,6 +84,10 @@ public partial class MainWindowViewModel :
             _terminalPage = _createTerminalPage();
         }
 
+        _homePage.PropertyChanged += OnSectionLoadingChanged;
+        _calendarPage.PropertyChanged += OnSectionLoadingChanged;
+        _taskListPage.PropertyChanged += OnSectionLoadingChanged;
+        _reportsPage.PropertyChanged += OnSectionLoadingChanged;
         _navigation.PropertyChanged += OnNavigationChanged;
         _localization.PropertyChanged += OnLocalizationChanged;
 
@@ -137,7 +141,7 @@ public partial class MainWindowViewModel :
 
     public bool IsCreatingTask => _navigation.IsCreatingTask;
 
-    public bool ShowSectionHeading => _taskDetailsPage is null;
+    public bool ShowSectionHeading => _taskDetailsPage is null && !IsReportsSelected;
 
     public string CurrentPageTitle =>
         _placeholderPage.PageTitle;
@@ -186,6 +190,28 @@ public partial class MainWindowViewModel :
 
     public bool IsSettingsSelected =>
         CurrentPage == PageKind.Settings;
+
+    public bool IsSectionLoading =>
+        !_disposed && IsDatabaseReady &&
+        (_taskDetailsPage?.IsLoading ?? (CurrentPage switch
+        {
+            PageKind.Home => _homePage.IsLoading,
+            PageKind.Calendar => _calendarPage.IsLoading,
+            PageKind.Tasks => _taskListPage.IsReadingTasks && !_taskListPage.IsDeleting,
+            PageKind.Reports => _reportsPage.IsLoading || _reportsPage.IsLoadingPresetState,
+            _ => false
+        }));
+
+    private void OnSectionLoadingChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(e.PropertyName) ||
+            e.PropertyName is nameof(HomeDashboardViewModel.IsLoading) or
+                nameof(TaskListViewModel.IsReadingTasks) or nameof(TaskListViewModel.IsDeleting) or
+                nameof(ReportsViewModel.IsLoadingPresetState))
+        {
+            OnPropertyChanged(nameof(IsSectionLoading));
+        }
+    }
 
     // Database initialization
 
@@ -242,6 +268,7 @@ public partial class MainWindowViewModel :
 
     partial void OnIsDatabaseReadyChanged(bool value)
     {
+        OnPropertyChanged(nameof(IsSectionLoading));
         OnPropertyChanged(nameof(IsDatabaseInitializing));
         OnPropertyChanged(nameof(DatabaseStatusMessage));
     }
@@ -426,9 +453,11 @@ public partial class MainWindowViewModel :
 
         _taskDetailsPage = details;
         details.TaskSaved += OnTaskSaved;
+        details.PropertyChanged += OnSectionLoadingChanged;
 
         OnPropertyChanged(nameof(ShowSectionHeading));
         OnPropertyChanged(nameof(CurrentPageContent));
+        OnPropertyChanged(nameof(IsSectionLoading));
 
         _ = details.InitializeAsync(taskId);
     }
@@ -449,9 +478,11 @@ public partial class MainWindowViewModel :
 
         _taskDetailsPage = details;
         details.TaskSaved += OnTaskSaved;
+        details.PropertyChanged += OnSectionLoadingChanged;
 
         OnPropertyChanged(nameof(ShowSectionHeading));
         OnPropertyChanged(nameof(CurrentPageContent));
+        OnPropertyChanged(nameof(IsSectionLoading));
 
         _ = details.InitializeForCreateAsync();
     }
@@ -478,10 +509,12 @@ public partial class MainWindowViewModel :
             session.SessionTasks.Any(item => item.Id == closedTaskId);
 
         details.TaskSaved -= OnTaskSaved;
+        details.PropertyChanged -= OnSectionLoadingChanged;
         details.Dispose();
 
         OnPropertyChanged(nameof(ShowSectionHeading));
         OnPropertyChanged(nameof(CurrentPageContent));
+        OnPropertyChanged(nameof(IsSectionLoading));
 
         if (!_disposed && IsDatabaseReady && !_navigation.IsTaskOpen)
         {
@@ -618,8 +651,10 @@ public partial class MainWindowViewModel :
         }
 
         OnPropertyChanged(nameof(CurrentPageContent));
+        OnPropertyChanged(nameof(IsSectionLoading));
         OnPropertyChanged(nameof(CurrentPage));
         OnPropertyChanged(nameof(CurrentPageTitle));
+        OnPropertyChanged(nameof(ShowSectionHeading));
 
         OnPropertyChanged(nameof(IsHomeSelected));
         OnPropertyChanged(nameof(IsCalendarSelected));
@@ -674,6 +709,11 @@ public partial class MainWindowViewModel :
 
         _navigation.PropertyChanged -= OnNavigationChanged;
         _localization.PropertyChanged -= OnLocalizationChanged;
+        _homePage.PropertyChanged -= OnSectionLoadingChanged;
+        _calendarPage.PropertyChanged -= OnSectionLoadingChanged;
+        _taskListPage.PropertyChanged -= OnSectionLoadingChanged;
+        _reportsPage.PropertyChanged -= OnSectionLoadingChanged;
+        OnPropertyChanged(nameof(IsSectionLoading));
 
         _calendarPage.Deactivate();
         _homePage.Deactivate();

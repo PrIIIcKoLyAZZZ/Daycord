@@ -10,6 +10,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Daycord.Desktop.Controls;
 using Daycord.Desktop.ViewModels;
 using IconPath = Avalonia.Controls.Shapes.Path;
 
@@ -34,12 +35,6 @@ public partial class TaskDetailsView : UserControl
     private CancellationTokenSource? _panelAnimation;
     private PanelMode _panelMode;
     private bool _returnAfterDelete;
-    private bool _showSaveAction;
-    private int _saveSlideVersion;
-
-    private static readonly TimeSpan SaveSlideDuration = TimeSpan.FromMilliseconds(220);
-    private const double SaveOffscreenOffset = 112;
-    private readonly TranslateTransform _saveSlide = new(0, SaveOffscreenOffset);
 
     private enum PanelMode { Properties, Planning, Work }
 
@@ -59,7 +54,6 @@ public partial class TaskDetailsView : UserControl
     public TaskDetailsView()
     {
         InitializeComponent();
-        SaveDock.RenderTransform = _saveSlide;
         ConfigureTimeRowMotion(PlanSummaryButton, PlanSummaryHands, PlanSummaryChevron, 18);
         ConfigureTimeRowMotion(WorkSummaryButton, WorkSummaryHand, WorkSummaryChevron, 28);
 
@@ -92,14 +86,12 @@ public partial class TaskDetailsView : UserControl
             _attached = true;
             ConnectViewModel();
             UpdateWorkspaceLayout();
-            UpdateBackdrop(HeaderBackdrop);
             UpdatePanelBounds();
         };
 
         DetachedFromVisualTree += (_, _) =>
         {
             _attached = false;
-            HeaderBackdrop.Background = null;
             _panelAnimation?.Cancel();
             _calendar.Close();
             DisconnectViewModel();
@@ -143,7 +135,6 @@ public partial class TaskDetailsView : UserControl
             OnViewModelPropertyChanged;
 
         BeginInitialTitleEntry(viewModel);
-        UpdateSaveDock();
     }
 
     private void DisconnectViewModel()
@@ -157,7 +148,6 @@ public partial class TaskDetailsView : UserControl
         }
 
         _connected = null;
-        ResetSaveDock();
         PropertiesPanel.DataContext = null;
         _lastWorkspaceFocus = null;
         _panelTrigger = null;
@@ -218,11 +208,6 @@ public partial class TaskDetailsView : UserControl
 
         switch (e.PropertyName)
         {
-            case nameof(TaskDetailsViewModel.IsLoaded):
-            case nameof(TaskDetailsViewModel.IsDirty):
-            case nameof(TaskDetailsViewModel.IsCreateMode):
-                UpdateSaveDock();
-                break;
             case nameof(TaskDetailsViewModel.IsPeriodEditorOpen)
                 when _panelMode == PanelMode.Planning && !viewModel.IsPeriodEditorOpen:
             case nameof(TaskDetailsViewModel.IsWorkEntryEditorOpen)
@@ -609,141 +594,24 @@ public partial class TaskDetailsView : UserControl
         };
     }
 
-    private void ResetSaveDock()
-    {
-        _saveSlideVersion++;
-        _showSaveAction = false;
-        _saveSlide.Transitions = null;
-        _saveSlide.Y = SaveOffscreenOffset;
-        SaveButton.Focusable = false;
-        SaveButton.IsTabStop = false;
-        SaveDock.IsHitTestVisible = false;
-        SaveDock.IsVisible = false;
-    }
-
-    private void UpdateSaveDock()
-    {
-        if (_connected is not { IsLoaded: true } viewModel)
-            return;
-
-        var show = viewModel.IsCreateMode || viewModel.IsDirty;
-        if (show == _showSaveAction)
-            return;
-
-        _showSaveAction = show;
-        var version = ++_saveSlideVersion;
-        var hadFocus = SaveButton.IsFocused;
-        SaveButton.Focusable = show;
-        SaveButton.IsTabStop = show;
-        SaveDock.IsHitTestVisible = show;
-
-        if (show)
-            SaveDock.IsVisible = true;
-        else if (hadFocus)
-            FocusAfterLayout(BackButton, NavigationMethod.Unspecified);
-
-        if (viewModel.IsCreateMode)
-        {
-            _saveSlide.Y = 0;
-            return;
-        }
-
-        _saveSlide.Transitions ??= new Transitions
-        {
-            new DoubleTransition
-            {
-                Property = TranslateTransform.YProperty,
-                Duration = SaveSlideDuration,
-                Easing = new CubicEaseOut()
-            }
-        };
-
-        var hiddenOffset = Math.Max(SaveOffscreenOffset, SaveDock.Bounds.Height + SaveDock.Margin.Bottom);
-        _saveSlide.Y = show ? 0 : hiddenOffset;
-
-        if (!show)
-        {
-            DispatcherTimer.RunOnce(() =>
-            {
-                if (version == _saveSlideVersion && !_showSaveAction)
-                    SaveDock.IsVisible = false;
-            }, SaveSlideDuration);
-        }
-    }
-
     private void OnWorkspaceSizeChanged(object? sender, SizeChangedEventArgs e)
     {
         UpdateWorkspaceLayout();
         UpdatePanelBounds();
-        UpdateBackdrop(HeaderBackdrop);
     }
-
-    private void OnDocumentScrollChanged(object? sender, ScrollChangedEventArgs e)
-    {
-        if (e.OffsetDelta.Y == 0 || !_attached)
-            return;
-
-        // VisualBrush captures the workspace, excluding the floating controls.
-        // Invalidate its sampled scene when the document viewport moves.
-        if (HeaderBackdrop.Background is VisualBrush backdrop)
-        {
-            HeaderBackdrop.Background = new VisualBrush
-            {
-                Visual = Workspace,
-                SourceRect = backdrop.SourceRect,
-                Stretch = Stretch.Fill
-            };
-        }
-        else
-        {
-            UpdateBackdrop(HeaderBackdrop);
-        }
-    }
-
-    private void OnHeaderSizeChanged(object? sender, SizeChangedEventArgs e) =>
-        UpdatePanelBounds();
 
     private void UpdatePanelBounds()
     {
         if (!_attached)
             return;
 
-        var top = Math.Max(64, FloatingHeader.Bounds.Bottom + 8);
         // Keep the document scrollbar at the window edge and reserve a gap on
         // both sides of the floating panel independently of its own width.
         var documentRightInset = _wideLayout ? PropertiesPanel.Width + 2 * WorkspaceInset : WorkspaceInset;
-        DocumentContent.Margin = new Thickness(WorkspaceInset, top, documentRightInset, 76);
-        SideProperties.Margin = new Thickness(0, top, WorkspaceInset, 76);
-        PropertiesPanel.MaxHeight = Math.Max(96, Workspace.Bounds.Height - top - 76);
-    }
-
-    private void OnBackdropSizeChanged(object? sender, SizeChangedEventArgs e)
-    {
-        if (sender is Border backdrop)
-            UpdateBackdrop(backdrop);
-    }
-
-    private void UpdateBackdrop(Border backdrop)
-    {
-        if (!_attached || !backdrop.IsEffectivelyVisible ||
-            backdrop.Bounds.Size.Width <= 0 || backdrop.Bounds.Size.Height <= 0)
-            return;
-
-        if (backdrop.TranslatePoint(default, Workspace) is not { } origin)
-            return;
-
-        var bounds = new Rect(backdrop.Bounds.Size);
-        // Sample the underlying workspace for the floating header.
-        var sourceRect = new RelativeRect(new Rect(origin, bounds.Size), RelativeUnit.Absolute);
-        if (backdrop.Background is VisualBrush brush)
-            brush.SourceRect = sourceRect;
-        else
-            backdrop.Background = new VisualBrush { Visual = Workspace, SourceRect = sourceRect, Stretch = Stretch.Fill };
-
-        if (backdrop.Clip is RectangleGeometry clip)
-            clip.Rect = bounds;
-        else
-            backdrop.Clip = new RectangleGeometry { Rect = bounds };
+        DocumentContent.Margin = new Thickness(
+            WorkspaceInset - ApplicationShellSurface.ScrollViewportMargin.Left,
+            ApplicationShellSurface.WorkspaceTop, documentRightInset, 76);
+        PropertiesPanel.MaxHeight = Math.Max(96, Workspace.Bounds.Height - ApplicationShellSurface.WorkspaceTop - 76);
     }
 
     private void UpdateWorkspaceLayout()

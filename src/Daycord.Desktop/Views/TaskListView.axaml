@@ -59,10 +59,6 @@
         <Style Selector="ListBox.task-table ListBoxItem:focus-visible">
             <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
         </Style>
-        <Style Selector="Button.task-confirm:focus-visible">
-            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryText}" />
-            <Setter Property="BorderThickness" Value="2" />
-        </Style>
 
         <!-- The open action only appears for a hovered or keyboard-focused row. -->
         <Style Selector="Button.task-open">
@@ -106,7 +102,7 @@
                                  PlaceholderText="{Binding SearchPlaceholder}" />
 
                         <Button Grid.Column="1"
-                                Classes="task-create primary-action"
+                                Theme="{StaticResource PrimaryActionButton}" Classes="compact"
                                 Content="{Binding CreateFullTaskLabel}"
                                 Command="{Binding CreateFullTaskCommand}" />
 
@@ -565,7 +561,7 @@
                                 Command="{Binding CancelDeleteCommand}" />
 
                         <Button x:Name="ConfirmDeleteButton"
-                                Classes="task-confirm primary-action"
+                                Theme="{StaticResource PrimaryActionButton}" Classes="task-confirm"
                                 Content="{Binding ConfirmDeleteLabel}"
                                 Command="{Binding ConfirmDeleteCommand}" />
                     </StackPanel>

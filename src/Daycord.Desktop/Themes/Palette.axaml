@@ -3,12 +3,22 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <SolidColorBrush x:Key="OnAccentText" Color="#191918" />
+    <SolidColorBrush x:Key="PrimaryActionContent" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PrimaryActionHoverOutline" Color="#66000000" />
+    <SolidColorBrush x:Key="PrimaryActionPressedOutline" Color="#B0000000" />
+    <SolidColorBrush x:Key="PrimaryActionFocusOutline" Color="#292825" />
 
     <ResourceDictionary.ThemeDictionaries>
 
         <!-- LIGHT THEME -->
 
         <ResourceDictionary x:Key="Light">
+
+            <SolidColorBrush x:Key="ShellSurface" Color="#E6FFFFFF" />
+            <Color x:Key="ShellShadowColor">#333F3325</Color>
+            <SolidColorBrush x:Key="EditableHeadingUnderline" Color="#8E887D" />
+            <SolidColorBrush x:Key="NavigationAccent" Color="#80541D" />
+            <Color x:Key="SidebarPulseColor">#FFE6AD</Color>
 
             <SolidColorBrush
                 x:Key="Background"
@@ -51,6 +61,12 @@
         <!-- DARK THEME -->
 
         <ResourceDictionary x:Key="Dark">
+
+            <SolidColorBrush x:Key="ShellSurface" Color="#EB262522" />
+            <Color x:Key="ShellShadowColor">#7B000000</Color>
+            <SolidColorBrush x:Key="EditableHeadingUnderline" Color="#8B8478" />
+            <SolidColorBrush x:Key="NavigationAccent" Color="#E8AD58" />
+            <Color x:Key="SidebarPulseColor">#FFF0CD</Color>
 
             <SolidColorBrush
                 x:Key="Background"

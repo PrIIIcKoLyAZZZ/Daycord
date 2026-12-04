@@ -151,7 +151,7 @@
     <data name="TaskDetailsBatchPlanHint"><value>This estimate applies to each task created.</value></data>
     <data name="TaskDetailsInitialPlan"><value>Initial planned time</value></data>
     <data name="TaskDetailsTitlePrompt"><value>Enter a task title</value></data>
-    <data name="TaskDetailsTitleEdit"><value>Edit task title</value></data>
+    <data name="TaskDetailsTitleEdit"><value>Click to edit the title</value></data>
     <data name="TaskDetailsFinishEditing"><value>Done</value></data>
     <data name="TaskDetailsActualTotal"><value>Actual time</value></data>
     <data name="TaskDetailsPlanningHeading"><value>Planning periods</value></data>
