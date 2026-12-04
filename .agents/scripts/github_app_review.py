@@ -13,6 +13,7 @@ import sys
 import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
+from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 REPO = "PrIIIcKoLyAZZZ/Daycord"
@@ -217,7 +218,21 @@ def complete_diff(token, pr, p):
     return raw, coords
 
 
-def full_payload(data, coords):
+def finding_reference(path, line, side, head, base):
+    """Use a fixed revision, not a moving branch or an inline thread."""
+    if side == "LEFT":
+        # GitHub PR diffs are three-dot comparisons: the old line belongs
+        # to the merge base, not necessarily the base branch's current tip.
+        # Link to the exact comparison rather than guessing a blob/line URL.
+        url = f"https://github.com/{REPO}/compare/{base}...{head}"
+        return f"{path}:{line} (LEFT; [reviewed comparison]({url}))"
+    encoded = quote(path, safe="/")
+    plain = "?plain=1" if path.lower().endswith((".md", ".markdown")) else ""
+    url = f"https://github.com/{REPO}/blob/{head}/{encoded}{plain}#L{line}"
+    return f"{path}:{line} (RIGHT; [view code]({url}))"
+
+
+def full_payload(data, coords, head, base):
     require(isinstance(data, dict) and isinstance(data.get("summary"), str)
             and data["summary"].strip() and isinstance(data.get("findings"), list), "Invalid review JSON")
     findings = data["findings"]
@@ -225,6 +240,7 @@ def full_payload(data, coords):
     blocking = False
     body = "Mode: Full Code Review (AI-assisted).\n\n" + data["summary"].strip()
     comments = []
+    suggestions = []
     seen = set()
     for f in findings:
         require(isinstance(f, dict) and f.get("priority") in {"P0", "P1", "P2", "P3"}
@@ -237,10 +253,17 @@ def full_payload(data, coords):
         if key in seen:
             continue
         seen.add(key)
-        blocking |= priority != "P3"
+        if priority == "P3":
+            reference = finding_reference(path, line, side, head, base)
+            suggestions.append(f"- {reference} — {text}")
+            continue
+        blocking = True
         body += f"\n\n- {path}:{line} ({side}) — {text}"
         if line in coords.get(path, {}).get(side, set()):
             comments.append({"path": path, "line": line, "side": side, "body": text})
+    if suggestions:
+        body += "\n\n### Non-blocking suggestions\n\nOptional improvements; no changes required for these items.\n\n"
+        body += "\n".join(suggestions)
     event = "REQUEST_CHANGES" if blocking else "APPROVE"
     return {"event": event, "body": body, "comments": comments}
 
@@ -260,7 +283,7 @@ def publish(token, pr, head, base, mode, data=None):
         payload = {"event": "APPROVE", "body": QUICK}
     else:
         _, coords = complete_diff(token, pr, p)
-        payload = full_payload(data, coords)
+        payload = full_payload(data, coords, head, base)
     payload["commit_id"] = head
     marker = hashlib.sha256(json.dumps([REPO, pr, mode, base, payload], sort_keys=True).encode()).hexdigest()
     marker = f"<!-- daycord-review:{marker} -->"
