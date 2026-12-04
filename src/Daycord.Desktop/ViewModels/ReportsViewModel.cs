@@ -32,7 +32,8 @@ public sealed partial class ReportsViewModel :
     private bool _hasLoaded;
     private bool _isLoading;
     private bool _isExporting;
-    private bool _isPresetBusy;
+    private int _presetReads;
+    private bool _isWritingPreset;
     private bool _hasUnsavedChanges;
 
     private Exception? _loadError;
@@ -317,13 +318,24 @@ public sealed partial class ReportsViewModel :
         }
     }
 
-    public bool IsPresetBusy
+    public bool IsLoadingPresetState => _presetReads > 0;
+
+    public bool IsPresetBusy => IsLoadingPresetState || _isWritingPreset;
+
+    private void SetPresetActivity(int reads, bool writing)
     {
-        get => _isPresetBusy;
-        private set
+        var wasLoading = IsLoadingPresetState;
+        var wasBusy = IsPresetBusy;
+        _presetReads = reads;
+        _isWritingPreset = writing;
+
+        if (wasLoading != IsLoadingPresetState)
+            OnPropertyChanged(nameof(IsLoadingPresetState));
+
+        if (wasBusy != IsPresetBusy)
         {
-            if (SetProperty(ref _isPresetBusy, value))
-                RefreshCommands();
+            OnPropertyChanged(nameof(IsPresetBusy));
+            RefreshCommands();
         }
     }
 
@@ -694,16 +706,14 @@ public sealed partial class ReportsViewModel :
     private async Task LoadPresetStateAsync(
         CancellationToken cancellationToken)
     {
-        IsPresetBusy = true;
+        SetPresetActivity(_presetReads + 1, _isWritingPreset);
 
         try
         {
             var state = await _presetService.GetStateAsync(
                 cancellationToken);
 
-            if (!_disposed &&
-                _isActive &&
-                !cancellationToken.IsCancellationRequested)
+            if (IsCurrentSession(cancellationToken))
             {
                 ApplyPresetState(state);
             }
@@ -714,7 +724,7 @@ public sealed partial class ReportsViewModel :
         }
         catch (Exception error)
         {
-            if (!_disposed && _isActive)
+            if (IsCurrentSession(cancellationToken))
             {
                 _presetError = error;
                 _loadError = error;
@@ -725,7 +735,8 @@ public sealed partial class ReportsViewModel :
         }
         finally
         {
-            IsPresetBusy = false;
+            if (IsCurrentSession(cancellationToken))
+                SetPresetActivity(_presetReads - 1, _isWritingPreset);
         }
     }
 
@@ -738,7 +749,7 @@ public sealed partial class ReportsViewModel :
         var token = _sessionCancellation?.Token
             ?? CancellationToken.None;
 
-        IsPresetBusy = true;
+        SetPresetActivity(_presetReads, writing: true);
         _presetError = null;
         NotifyPresetError();
 
@@ -746,9 +757,7 @@ public sealed partial class ReportsViewModel :
         {
             var state = await action(token);
 
-            if (_disposed ||
-                !_isActive ||
-                token.IsCancellationRequested)
+            if (!IsCurrentSession(token))
             {
                 return;
             }
@@ -763,7 +772,7 @@ public sealed partial class ReportsViewModel :
         }
         catch (Exception error)
         {
-            if (!_disposed && _isActive)
+            if (IsCurrentSession(token))
             {
                 _presetError = error;
                 NotifyPresetError();
@@ -771,7 +780,8 @@ public sealed partial class ReportsViewModel :
         }
         finally
         {
-            IsPresetBusy = false;
+            if (IsCurrentSession(token))
+                SetPresetActivity(_presetReads, writing: false);
         }
     }
 
@@ -889,15 +899,17 @@ public sealed partial class ReportsViewModel :
 
         RefreshCommands();
 
+        var token = _sessionCancellation!.Token;
         if (_selectedPreset is null || !HasUnsavedChanges)
-        {
-            await LoadPresetStateAsync(
-                _sessionCancellation!.Token);
-        }
+            await LoadPresetStateAsync(token);
 
-        if (_isActive && _selectedPreset is not null)
+        if (IsCurrentSession(token) && _selectedPreset is not null)
             await ReloadAsync();
     }
+
+    private bool IsCurrentSession(CancellationToken token) =>
+        !_disposed && _isActive && !token.IsCancellationRequested &&
+        _sessionCancellation?.Token == token;
 
     public void Deactivate()
     {
@@ -914,6 +926,7 @@ public sealed partial class ReportsViewModel :
         _sessionCancellation?.Dispose();
         _sessionCancellation = null;
 
+        SetPresetActivity(0, writing: false);
         IsLoading = false;
         RefreshCommands();
     }

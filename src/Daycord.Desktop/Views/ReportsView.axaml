@@ -1,11 +1,11 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Daycord.Desktop.Controls"
              xmlns:vm="using:Daycord.Desktop.ViewModels"
              xmlns:models="using:Daycord.Core.Application.Models"
              xmlns:views="using:Daycord.Desktop.Views"
              x:Class="Daycord.Desktop.Views.ReportsView"
-             x:DataType="vm:ReportsViewModel"
-             Background="{DynamicResource Background}">
+             x:DataType="vm:ReportsViewModel">
 
     <UserControl.Resources>
         <ControlTheme x:Key="ReportsPresetIconTheme" TargetType="Button">
@@ -65,26 +65,6 @@
         <Style Selector="Button.reports-action:pointerover">
             <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}"/>
         </Style>
-        <Style Selector="Button.reports-primary">
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="7"/>
-            <Setter Property="Padding" Value="16,10"/>
-            <Setter Property="MinHeight" Value="40"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-        </Style>
-        <Style Selector="Button.reports-export:disabled">
-            <Setter Property="Opacity" Value="1"/>
-            <Setter Property="Background" Value="{DynamicResource Accent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource Background}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-        </Style>
-        <Style Selector="Button.reports-export:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Opacity" Value="1"/>
-            <Setter Property="Background" Value="{DynamicResource Accent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource Background}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-        </Style>
-
         <!-- Normal state: sharp statistics -->
         <Style Selector="StackPanel.reports-stat-content">
             <Setter Property="Effect" Value="blur(0)"/>
@@ -119,19 +99,6 @@
             <Setter Property="Opacity" Value="1"/>
         </Style>
 
-        <Style Selector="Button.reports-nav">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Width" Value="35"/>
-            <Setter Property="Height" Value="35"/>
-            <Setter Property="Padding" Value="0"/>
-        </Style>
-        <Style Selector="Button.reports-nav:pointerover">
-            <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}"/>
-        </Style>
         <Style Selector="TextBox.reports-input">
             <Setter Property="Background" Value="{DynamicResource Background}"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
@@ -184,10 +151,34 @@
     </UserControl.Styles>
 
     <Grid>
-        <ScrollViewer x:Name="ReportsScroll"
+        <Grid.RowDefinitions>
+            <RowDefinition Height="{x:Static controls:ApplicationShellSurface.HeaderRow}"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Classes="shell-header" ZIndex="1"
+                Classes.with-actions="{Binding #ExportSettingsPage.IsVisible}">
+            <Grid>
+                <TextBlock Classes="shell-section-heading" Text="{Binding UiLabels.SectionHeading}"
+                           IsVisible="{Binding !#ExportSettingsPage.IsVisible}"/>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14"
+                      IsVisible="{Binding #ExportSettingsPage.IsVisible}">
+                    <Button Grid.Column="0" VerticalAlignment="Center"
+                            Theme="{StaticResource NavigationBackButton}" Classes="with-label"
+                            Content="{Binding UiLabels.BackToReport}"
+                            AutomationProperties.Name="{Binding UiLabels.BackToReport}"
+                            ToolTip.Tip="{Binding UiLabels.BackToReport}"
+                            Click="OnBackToReportClick"/>
+                    <TextBlock Grid.Column="1" Classes="shell-section-heading secondary"
+                               Text="{Binding UiLabels.ExportSettings}"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <controls:ShellScrollViewer x:Name="ReportsScroll" Grid.RowSpan="2" Classes="shell-scroll"
                       HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="22,20,22,28">
+            <StackPanel Margin="10,72,22,28">
                 <StackPanel x:Name="MainReportPage"
                             MaxWidth="900"
                             Spacing="17">
@@ -272,17 +263,11 @@
 
                             <Grid ColumnDefinitions="Auto,*,Auto"
                                   ColumnSpacing="8">
-                                <Button Grid.Column="0"
-                                        Classes="reports-nav"
+                                <Button Grid.Column="0" Theme="{StaticResource NavigationBackButton}"
                                         Command="{Binding PreviousMonthCommand}"
-                                        ToolTip.Tip="{Binding PreviousMonthLabel}">
-                                    <Path Width="15" Height="15"
-                                          Stretch="Uniform"
-                                          Stroke="{DynamicResource PrimaryText}"
-                                          StrokeThickness="1.7"
-                                          StrokeLineCap="Round"
-                                          Data="M11,2 L5,8 L11,14"/>
-                                </Button>
+                                        IsEnabled="{Binding CanGoPrevious}"
+                                        AutomationProperties.Name="{Binding PreviousMonthLabel}"
+                                        ToolTip.Tip="{Binding PreviousMonthLabel}"/>
                                 <Grid Grid.Column="1"
                                       ColumnDefinitions="*,Auto,*"
                                       VerticalAlignment="Center">
@@ -294,17 +279,11 @@
                                                TextAlignment="Center"
                                                VerticalAlignment="Center"/>
                                 </Grid>
-                                <Button Grid.Column="2"
-                                        Classes="reports-nav"
-                                        Command="{Binding NextMonthCommand}"
-                                        ToolTip.Tip="{Binding NextMonthLabel}">
-                                    <Path Width="15" Height="15"
-                                          Stretch="Uniform"
-                                          Stroke="{DynamicResource PrimaryText}"
-                                          StrokeThickness="1.7"
-                                          StrokeLineCap="Round"
-                                          Data="M5,2 L11,8 L5,14"/>
-                                </Button>
+                                <Button Grid.Column="2" Theme="{StaticResource NavigationBackButton}"
+                                        Classes="forward" Command="{Binding NextMonthCommand}"
+                                        IsEnabled="{Binding CanGoNext}"
+                                        AutomationProperties.Name="{Binding NextMonthLabel}"
+                                        ToolTip.Tip="{Binding NextMonthLabel}"/>
                             </Grid>
 
                             <TextBlock IsVisible="{Binding !IsPeriodValid}"
@@ -494,13 +473,14 @@
                     <Grid ColumnDefinitions="Auto,*,Auto"
                           ColumnSpacing="12">
                         <Button Grid.Column="0"
-                                Classes="reports-primary reports-export primary-action"
+                                Theme="{StaticResource PrimaryActionButton}"
+                                Classes.busy="{Binding IsExporting}"
                                 Command="{Binding ExportCommand}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Path Width="16" Height="16"
                                       VerticalAlignment="Center"
                                       Stretch="Uniform"
-                                      Stroke="{DynamicResource Background}"
+                                      Stroke="{DynamicResource PrimaryActionContent}"
                                       StrokeThickness="1.7"
                                       StrokeLineCap="Round"
                                       StrokeJoin="Round"
@@ -565,20 +545,6 @@
                             MaxWidth="900"
                             IsVisible="False"
                             Spacing="17">
-                    <Grid ColumnDefinitions="Auto,*"
-                          ColumnSpacing="14">
-                        <Button Grid.Column="0"
-                                Classes="reports-action"
-                                Content="{Binding UiLabels.BackToReport}"
-                                Click="OnBackToReportClick"/>
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding UiLabels.ExportSettings}"
-                                   FontSize="18"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource PrimaryText}"
-                                   VerticalAlignment="Center"/>
-                    </Grid>
-
                     <Border Background="{DynamicResource Surface}"
                             CornerRadius="10"
                             Padding="16">
@@ -672,7 +638,7 @@
                                          Text="{Binding NewPresetName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          PlaceholderText="{Binding UiLabels.NewPresetNamePlaceholder}"/>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Classes="reports-primary primary-action"
+                                    <Button Theme="{StaticResource PrimaryActionButton}"
                                             Content="{Binding UiLabels.CreatePreset}"
                                             Command="{Binding CreatePresetCommand}"/>
                                     <Button Classes="reports-action"
@@ -690,7 +656,7 @@
                                 <TextBox Classes="reports-input"
                                          Text="{Binding PresetNameDraft, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Classes="reports-primary primary-action"
+                                    <Button Theme="{StaticResource PrimaryActionButton}"
                                             Content="{Binding UiLabels.SavePresetName}"
                                             Command="{Binding SaveColumnsCommand}"/>
                                     <Button Classes="reports-action"
@@ -797,7 +763,7 @@
                                        Text="{Binding UiLabels.UnsavedChanges}"
                                        FontSize="12"
                                        Foreground="{DynamicResource Accent}"/>
-                            <Button Classes="reports-primary primary-action"
+                            <Button Theme="{StaticResource PrimaryActionButton}"
                                     HorizontalAlignment="Left"
                                     Content="{Binding UiLabels.SaveColumnSettings}"
                                     Command="{Binding SaveColumnsCommand}"/>
@@ -805,10 +771,10 @@
                     </Border>
                 </StackPanel>
             </StackPanel>
-        </ScrollViewer>
+        </controls:ShellScrollViewer>
 
         <!-- Delete preset confirmation -->
-        <Grid x:Name="DeletePresetConfirmation"
+        <Grid x:Name="DeletePresetConfirmation" Grid.RowSpan="2"
               IsVisible="False"
               Focusable="True"
               KeyDown="OnDeleteConfirmationKeyDown"
@@ -845,7 +811,7 @@
                                 Content="{Binding UiLabels.Cancel}"
                                 Click="OnCancelDeletePresetClick"/>
                         <Button x:Name="ConfirmPresetDeletionButton"
-                                Classes="reports-primary primary-action"
+                                Theme="{StaticResource PrimaryActionButton}"
                                 Content="{Binding UiLabels.DeletePreset}"
                                 Click="OnConfirmDeletePresetClick"/>
                     </StackPanel>

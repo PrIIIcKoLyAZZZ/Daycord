@@ -145,7 +145,7 @@
                               Stroke="{DynamicResource PrimaryText}"
                               StrokeThickness="1.8"
                               StrokeLineCap="Round"
-                              Data="{StaticResource CalendarPreviousMonthIcon}" />
+                              Data="{StaticResource PreviousChevronIcon}" />
                     </Button>
 
                     <TextBlock x:Name="MonthTitle"

@@ -147,6 +147,7 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
                 return;
 
             OnPropertyChanged(nameof(IsCreateMode));
+            OnPropertyChanged(nameof(ShowFloatingSaveAction));
             OnPropertyChanged(nameof(Heading));
             OnPropertyChanged(nameof(SaveLabel));
             OnPropertyChanged(nameof(SavingMessage));
@@ -159,6 +160,8 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
     public bool IsCreateMode =>
         EditorMode == TaskDetailsEditorMode.Create;
+
+    public bool ShowFloatingSaveAction => IsLoaded && (IsCreateMode || IsDirty);
 
     public Guid TaskId => _taskId ?? Guid.Empty;
 
@@ -741,13 +744,18 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 
     partial void OnIsDirtyChanged(bool value)
     {
+        OnPropertyChanged(nameof(ShowFloatingSaveAction));
         NotifyEditorState();
         OnPropertyChanged(nameof(HasUnsavedChanges));
         SaveCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnIsLoadingChanged(bool value) => NotifyEditState();
-    partial void OnIsLoadedChanged(bool value) => NotifyEditState();
+    partial void OnIsLoadedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowFloatingSaveAction));
+        NotifyEditState();
+    }
     partial void OnIsTaskNotFoundChanged(bool value) => NotifyEditState();
     partial void OnIsDiscardConfirmationOpenChanged(bool value) => NotifyEditState();
     partial void OnIsPeriodEditorOpenChanged(bool value) => NotifyEditState();

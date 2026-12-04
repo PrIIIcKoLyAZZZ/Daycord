@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Daycord.Desktop.Controls.FloatingSaveAction"
+             x:Name="Root"
+             HorizontalAlignment="Right"
+             VerticalAlignment="Bottom"
+             Margin="18,0,18,16">
+    <Grid x:Name="Dock" IsVisible="False" IsHitTestVisible="False"
+          ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+        <ContentPresenter Content="{Binding #Root.StatusContent}" VerticalAlignment="Center"
+                          IsHitTestVisible="False"/>
+        <Button x:Name="ActionButton" Grid.Column="1" Theme="{StaticResource PrimaryActionButton}"
+                Classes="compact" Focusable="False" IsTabStop="False" IsEnabled="False"
+                VerticalAlignment="Bottom"
+                Content="{Binding #Root.ActionContent}"
+                Command="{Binding #Root.Command}"/>
+    </Grid>
+</UserControl>

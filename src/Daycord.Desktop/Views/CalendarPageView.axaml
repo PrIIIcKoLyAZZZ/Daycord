@@ -1,9 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Daycord.Desktop.Controls"
              xmlns:vm="using:Daycord.Desktop.ViewModels"
              x:Class="Daycord.Desktop.Views.CalendarPageView"
-             x:DataType="vm:CalendarPageViewModel"
-             Background="{DynamicResource Background}">
+             x:DataType="vm:CalendarPageViewModel">
 
     <UserControl.Resources>
         <DataTemplate x:Key="CalendarEntryTemplate"
@@ -180,16 +180,12 @@
                     Value="{DynamicResource Accent}"/>
         </Style>
 
-        <Style Selector="Button.calendar-retry">
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Padding" Value="12,8"/>
-        </Style>
     </UserControl.Styles>
 
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+    <controls:ShellScrollViewer Classes="shell-scroll" HorizontalScrollBarVisibility="Disabled"
                   VerticalScrollBarVisibility="Auto">
 
-        <StackPanel Margin="20,20,20,28"
+        <StackPanel Margin="20,84,20,28"
                     Spacing="16"
                     MaxWidth="1000"
                     HorizontalAlignment="Stretch">
@@ -217,7 +213,7 @@
                                   Stroke="{DynamicResource PrimaryText}"
                                   StrokeThickness="1.8"
                                   StrokeLineCap="Round"
-                                  Data="{StaticResource CalendarPreviousMonthIcon}"/>
+                                  Data="{StaticResource PreviousChevronIcon}"/>
                         </Button>
 
                         <TextBlock Grid.Column="1"
@@ -415,7 +411,7 @@
                                TextWrapping="Wrap"
                                FontSize="12"/>
 
-                    <Button Classes="calendar-retry primary-action"
+                    <Button Theme="{StaticResource PrimaryActionButton}" Classes="compact"
                             HorizontalAlignment="Left"
                             Content="{Binding RetryLabel}"
                             Command="{Binding RetryCommand}"/>
@@ -564,5 +560,5 @@
                 </StackPanel>
             </StackPanel>
         </StackPanel>
-    </ScrollViewer>
+    </controls:ShellScrollViewer>
 </UserControl>

@@ -48,6 +48,8 @@ public sealed class ReportUiLabels : ObservableObject
             : english;
     }
 
+    public string SectionHeading => Text("NavReports");
+
     public string DateFrom => Text("ReportsDateFrom");
 
     public string DateTo => Text("ReportsDateTo");
@@ -154,6 +156,7 @@ public sealed class ReportUiLabels : ObservableObject
             return;
         }
 
+        OnPropertyChanged(nameof(SectionHeading));
         OnPropertyChanged(nameof(DateFrom));
         OnPropertyChanged(nameof(DateTo));
         OnPropertyChanged(nameof(ReportRows));

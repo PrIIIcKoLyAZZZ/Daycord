@@ -1,9 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Daycord.Desktop.Controls"
              xmlns:vm="using:Daycord.Desktop.ViewModels"
              x:Class="Daycord.Desktop.Views.HomeDashboardView"
-             x:DataType="vm:HomeDashboardViewModel"
-             Background="{DynamicResource Background}">
+             x:DataType="vm:HomeDashboardViewModel">
 
     <UserControl.Resources>
         <DataTemplate x:Key="HomeEntryTemplate"
@@ -118,16 +118,11 @@
             <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
         </Style>
 
-        <Style Selector="Button.home-retry">
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Padding" Value="14,8"/>
-        </Style>
     </UserControl.Styles>
 
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+    <controls:ShellScrollViewer Classes="shell-scroll" HorizontalScrollBarVisibility="Disabled"
                   VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="20,20,20,28"
+        <StackPanel Margin="20,84,20,28"
                     Spacing="16"
                     MaxWidth="1000"
                     HorizontalAlignment="Stretch">
@@ -167,7 +162,7 @@
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource PrimaryText}"
                                FontSize="13"/>
-                    <Button Classes="home-retry primary-action"
+                    <Button Theme="{StaticResource PrimaryActionButton}" Classes="compact"
                             HorizontalAlignment="Left"
                             Content="{Binding RetryLabel}"
                             Command="{Binding RetryCommand}"/>
@@ -321,5 +316,5 @@
                 </Border>
             </StackPanel>
         </StackPanel>
-    </ScrollViewer>
+    </controls:ShellScrollViewer>
 </UserControl>

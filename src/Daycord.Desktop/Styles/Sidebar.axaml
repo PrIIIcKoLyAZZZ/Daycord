@@ -14,6 +14,12 @@
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="MinHeight" Value="42"/>
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border BorderBrush="{DynamicResource NavigationAccent}" BorderThickness="1"
+                        CornerRadius="8" IsHitTestVisible="False"/>
+            </Template>
+        </Setter>
     </Style>
 
     <!-- Hover -->
@@ -28,37 +34,31 @@
 
     <Style Selector="Button.sidebar-nav.active">
         <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}"/>
-        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+        <Setter Property="Foreground" Value="{DynamicResource NavigationAccent}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource NavigationAccent}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
     <Style Selector="Button.sidebar-nav.active /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}"/>
-        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+        <Setter Property="Foreground" Value="{DynamicResource NavigationAccent}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource NavigationAccent}"/>
     </Style>
 
     <!-- Selected + Hover -->
 
     <Style Selector="Button.sidebar-nav.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource SidebarSelectedHoverBackground}"/>
-        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+        <Setter Property="Foreground" Value="{DynamicResource NavigationAccent}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource NavigationAccent}"/>
     </Style>
 
     <!-- Selected + Pressed -->
 
     <Style Selector="Button.sidebar-nav.active:pressed /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource SidebarSelectedHoverBackground}"/>
-        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-    </Style>
-
-    <!-- Keyboard focus -->
-
-    <Style Selector="Button.sidebar-nav:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+        <Setter Property="Foreground" Value="{DynamicResource NavigationAccent}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource NavigationAccent}"/>
     </Style>
 
     <!-- Shared navigation icon appearance -->

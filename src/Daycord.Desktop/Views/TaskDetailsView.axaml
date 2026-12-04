@@ -1,19 +1,12 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Daycord.Desktop.Controls"
              xmlns:vm="using:Daycord.Desktop.ViewModels"
              xmlns:views="using:Daycord.Desktop.Views"
              x:Class="Daycord.Desktop.Views.TaskDetailsView"
-             x:DataType="vm:TaskDetailsViewModel"
-             Background="{DynamicResource Background}">
+             x:DataType="vm:TaskDetailsViewModel">
 
     <UserControl.Styles>
-        <Style Selector="Border.details-header-surface">
-            <Setter Property="Background" Value="{DynamicResource Surface}"/>
-            <Setter Property="Opacity" Value="0.87"/>
-            <Setter Property="BoxShadow" Value="0 4 10 -4 #40000000"/>
-            <Setter Property="IsHitTestVisible" Value="False"/>
-        </Style>
-
         <Style Selector="Button.details-quiet">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -36,14 +29,6 @@
             <Setter Property="Padding" Value="5"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <Style Selector="Button.details-title-button">
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="Padding" Value="6,3"/>
-            <Setter Property="FontSize" Value="22"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
 
         <Style Selector="TextBox.details-input, ComboBox.details-input">
@@ -110,25 +95,6 @@
 
         <Style Selector="Border#PropertiesPanel Button.task-action:disabled">
             <Setter Property="Opacity" Value="0.5"/>
-        </Style>
-
-        <Style Selector="Button.details-primary">
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Padding" Value="16,8"/>
-            <Setter Property="MinHeight" Value="36"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource OnAccentText}"/>
-        </Style>
-
-        <Style Selector="Button.details-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter,
-                         Button.details-primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource Accent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource OnAccentText}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource OnAccentText}"/>
-        </Style>
-
-        <Style Selector="Button.details-primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Opacity" Value="0.9"/>
         </Style>
 
         <Style Selector="Button.details-summary">
@@ -312,11 +278,15 @@
 
     <Grid ClipToBounds="True">
         <Grid GotFocus="OnWorkspaceGotFocus" IsEnabled="{Binding !IsDiscardConfirmationOpen}">
-            <Grid x:Name="Workspace" Background="{DynamicResource Background}" ColumnDefinitions="*,0" SizeChanged="OnWorkspaceSizeChanged">
-                <ScrollViewer x:Name="DocumentScroll" Grid.ColumnSpan="2" ScrollChanged="OnDocumentScrollChanged"
-                              Background="{DynamicResource Background}"
+            <Grid.RowDefinitions>
+                <RowDefinition Height="{x:Static controls:ApplicationShellSurface.HeaderRow}"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid x:Name="Workspace" Grid.RowSpan="2" ColumnDefinitions="*,0"
+                  SizeChanged="OnWorkspaceSizeChanged">
+                <controls:ShellScrollViewer x:Name="DocumentScroll" Grid.ColumnSpan="2" Classes="shell-scroll"
                               HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                    <StackPanel x:Name="DocumentContent" Margin="18,66,18,76" Spacing="14">
+                    <StackPanel x:Name="DocumentContent" Margin="6,64,18,76" Spacing="14">
                         <StackPanel IsVisible="{Binding IsLoading}" Spacing="6">
                             <ProgressBar Height="2" IsIndeterminate="True"/>
                             <TextBlock Text="{Binding LoadingMessage}" Classes="details-caption"/>
@@ -330,12 +300,11 @@
                                    Text="{Binding ErrorMessage}" AutomationProperties.LiveSetting="Polite"/>
                         <StackPanel IsVisible="{Binding IsLoaded}" Spacing="18">
                             <Border x:Name="InlineProperties" HorizontalAlignment="Left">
-                                <Border x:Name="PropertiesPanel" Width="200" CornerRadius="10"
-                                        Background="{DynamicResource Surface}" BoxShadow="0 4 10 -3 #38000000">
+                                <Border x:Name="PropertiesPanel" Width="200" Classes="floating-panel">
                                     <Grid x:Name="PanelContent" RowDefinitions="Auto,*" RowSpacing="6" Margin="12,9,12,11">
                                         <Grid x:Name="ModeHeader" IsVisible="False" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="5">
                                             <Button x:Name="PropertiesBackButton" Theme="{StaticResource NavigationBackButton}"
-                                                    Width="30" Height="30" VerticalAlignment="Center"
+                                                    Classes="compact" VerticalAlignment="Center"
                                                     IsEnabled="{Binding CanEdit}" Click="OnReturnToProperties"
                                                     AutomationProperties.Name="{Binding BackToPropertiesLabel}"
                                                     ToolTip.Tip="{Binding BackToPropertiesLabel}"/>
@@ -579,7 +548,8 @@
                                                         <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
                                                             <Button Classes="task-action details-quiet details-time-editor-action"
                                                                     Content="{Binding CancelLabel}" Command="{Binding CancelPeriodCommand}"/>
-                                                            <Button Grid.Column="1" Classes="compact-primary-action primary-action details-time-editor-action"
+                                                            <Button Grid.Column="1" Theme="{StaticResource PrimaryActionButton}"
+                                                                    Classes="compact details-time-editor-action"
                                                                     Content="{Binding SavePeriodLabel}" Command="{Binding SavePeriodCommand}"/>
                                                         </Grid>
                                                     </StackPanel>
@@ -732,7 +702,8 @@
                                                         <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
                                                             <Button Classes="task-action details-quiet details-time-editor-action"
                                                                     Content="{Binding CancelLabel}" Command="{Binding CancelWorkEntryCommand}"/>
-                                                            <Button Grid.Column="1" Classes="compact-primary-action primary-action details-time-editor-action"
+                                                            <Button Grid.Column="1" Theme="{StaticResource PrimaryActionButton}"
+                                                                    Classes="compact details-time-editor-action"
                                                                     Content="{Binding SaveWorkEntryLabel}" Command="{Binding SaveWorkEntryCommand}"/>
                                                         </Grid>
                                                     </StackPanel>
@@ -799,60 +770,60 @@
                             <views:TaskDetailsDescriptionView/>
                         </StackPanel>
                     </StackPanel>
-                </ScrollViewer>
+                </controls:ShellScrollViewer>
 
                 <Border x:Name="SideProperties" Grid.Column="1" IsVisible="{Binding IsLoaded}"
-                        Margin="0,66,18,76" VerticalAlignment="Top"/>
+                        Margin="0,64,18,76" VerticalAlignment="Top"/>
             </Grid>
 
-            <Grid x:Name="FloatingHeader" VerticalAlignment="Top" SizeChanged="OnHeaderSizeChanged">
-                <Border x:Name="HeaderBackdrop" IsHitTestVisible="False" SizeChanged="OnBackdropSizeChanged">
-                    <Border.Effect>
-                        <BlurEffect Radius="8"/>
-                    </Border.Effect>
-                </Border>
-                <Border Classes="details-header-surface"/>
-                <Border Background="Transparent" Padding="12,5,14,5">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                        <Button x:Name="BackButton" Theme="{StaticResource NavigationBackButton}"
-                                VerticalAlignment="Top" Command="{Binding BackCommand}"
-                                AutomationProperties.Name="{Binding BackLabel}" ToolTip.Tip="{Binding BackLabel}"/>
-                        <StackPanel Grid.Column="1" Spacing="2">
-                            <Grid Height="42" IsVisible="{Binding IsLoaded}">
-                                <Button x:Name="TitleButton" Classes="task-action details-quiet details-title-button"
-                                        IsEnabled="{Binding CanEdit}" Click="OnBeginTitleEdit"
-                                        AutomationProperties.Name="{Binding EditTitleAutomationLabel}"
-                                        ToolTip.Tip="{Binding TitleEditLabel}">
-                                    <TextBlock Text="{Binding DisplayTitle}" TextTrimming="CharacterEllipsis"
-                                               ToolTip.Tip="{Binding DisplayTitle}"/>
-                                </Button>
-                                <Grid x:Name="TitleEditor" IsVisible="False" ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                    <TextBox x:Name="TitleInput" Classes="task-entry-field details-input details-title"
-                                             AutomationProperties.Name="{Binding TitleLabel}"
-                                             AutomationProperties.IsRequiredForForm="True"
-                                             Text="{Binding Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             IsEnabled="{Binding CanEdit}" KeyDown="OnTitleKeyDown"/>
-                                    <Button Grid.Column="1" Classes="task-action details-quiet"
-                                            Content="{Binding FinishEditingLabel}" Click="OnFinishTitleEdit"
-                                            IsEnabled="{Binding CanEdit}"/>
-                                </Grid>
+            <Border Classes="shell-header with-actions" ZIndex="1">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Button x:Name="BackButton" Theme="{StaticResource NavigationBackButton}"
+                            VerticalAlignment="Center" Command="{Binding BackCommand}"
+                            AutomationProperties.Name="{Binding BackLabel}" ToolTip.Tip="{Binding BackLabel}"/>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <Grid Height="42" IsVisible="{Binding IsLoaded}">
+                            <Button x:Name="TitleButton" Theme="{StaticResource EditableHeadingButton}"
+                                    Classes="editable-heading shell-section-heading"
+                                    IsEnabled="{Binding CanEdit}" Click="OnBeginTitleEdit"
+                                    AutomationProperties.Name="{Binding EditTitleAutomationLabel}">
+                                <ToolTip.Tip>
+                                    <StackPanel MaxWidth="440" Spacing="4">
+                                        <TextBlock Text="{Binding DisplayTitle}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding TitleEditLabel}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </ToolTip.Tip>
+                                <controls:EditableHeadingText Text="{Binding DisplayTitle}"/>
+                            </Button>
+                            <Grid x:Name="TitleEditor" IsVisible="False" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <TextBox x:Name="TitleInput" Classes="task-entry-field details-input details-title"
+                                         AutomationProperties.Name="{Binding TitleLabel}"
+                                         AutomationProperties.IsRequiredForForm="True"
+                                         Text="{Binding Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         IsEnabled="{Binding CanEdit}" KeyDown="OnTitleKeyDown"/>
+                                <Button Grid.Column="1" Classes="task-action details-quiet"
+                                        Content="{Binding FinishEditingLabel}" Click="OnFinishTitleEdit"
+                                        IsEnabled="{Binding CanEdit}"/>
                             </Grid>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-            </Grid>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-            <Grid x:Name="SaveDock" IsVisible="False" IsHitTestVisible="False" ColumnDefinitions="Auto,Auto"
-                  ColumnSpacing="6" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="18,0,18,16">
-                <Border IsVisible="{Binding HasEditorState}" Background="{DynamicResource Surface}"
-                        CornerRadius="6" Padding="8,5" MaxWidth="230" VerticalAlignment="Center">
-                    <TextBlock Classes="details-caption" Text="{Binding EditorStateText}" TextWrapping="Wrap"
-                               AutomationProperties.LiveSetting="Polite"/>
-                </Border>
-                <Button x:Name="SaveButton" Grid.Column="1" Classes="compact-primary-action primary-action"
-                        Focusable="False" IsTabStop="False" VerticalAlignment="Bottom"
-                        Content="{Binding SaveButtonText}" Command="{Binding SaveCommand}"/>
-            </Grid>
+            <controls:FloatingSaveAction Grid.Row="1"
+                                         AnimateSlide="{Binding !IsCreateMode}"
+                                         ShowAction="{Binding ShowFloatingSaveAction}"
+                                         ActionContent="{Binding SaveButtonText}"
+                                         Command="{Binding SaveCommand}"
+                                         FocusReturnTarget="{Binding #BackButton}">
+                <controls:FloatingSaveAction.StatusContent>
+                    <Border IsVisible="{Binding HasEditorState}" Background="{DynamicResource Surface}"
+                            CornerRadius="6" Padding="8,5" MaxWidth="230" VerticalAlignment="Center">
+                        <TextBlock Classes="details-caption" Text="{Binding EditorStateText}" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                    </Border>
+                </controls:FloatingSaveAction.StatusContent>
+            </controls:FloatingSaveAction>
         </Grid>
 
         <!-- Unsaved changes dialog -->
@@ -888,7 +859,7 @@
                                 Content="{Binding KeepEditingLabel}"
                                 Command="{Binding KeepEditingCommand}"/>
 
-                        <Button Classes="details-primary primary-action"
+                        <Button Theme="{StaticResource PrimaryActionButton}" Classes="confirmation"
                                 Content="{Binding DiscardLabel}"
                                 Command="{Binding ConfirmDiscardCommand}"/>
                     </StackPanel>

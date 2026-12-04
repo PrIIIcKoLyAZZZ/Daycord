@@ -45,20 +45,6 @@
             <Setter Property="Opacity" Value="0" />
         </Style>
 
-        <Style Selector="Button.quick-submit">
-            <Setter Property="Background"
-                    Value="{DynamicResource Accent}" />
-            <Setter Property="Foreground"
-                    Value="{DynamicResource Background}" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="5" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="MinHeight" Value="38" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
     </UserControl.Styles>
 
     <Grid Margin="18,22,18,24"
@@ -295,7 +281,8 @@
 
                     <!-- Submit -->
                     <Button Grid.Column="5"
-                            Classes="quick-submit"
+                            Theme="{StaticResource PrimaryActionButton}"
+                            MinHeight="38" CornerRadius="5" Padding="0" BorderThickness="0"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
                             MinWidth="52"
@@ -306,7 +293,7 @@
                         <Path Width="20"
                               Height="20"
                               Stretch="Uniform"
-                              Stroke="{DynamicResource Background}"
+                              Stroke="{DynamicResource PrimaryActionContent}"
                               StrokeThickness="2"
                               StrokeLineCap="Round"
                               Data="M17,4 L17,12 Q17,16 13,16 L4,16 M9,11 L4,16 L9,21" />

@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Daycord.Desktop.Controls"
         xmlns:vm="using:Daycord.Desktop.ViewModels"
         xmlns:views="using:Daycord.Desktop.Views"
         x:Class="Daycord.Desktop.Views.MainWindow"
@@ -17,17 +18,17 @@
     <Window.DataTemplates>
         <DataTemplate DataType="vm:PlaceholderPageViewModel"
                       x:DataType="vm:PlaceholderPageViewModel">
-            <views:PlaceholderPageView/>
+            <views:PlaceholderPageView Margin="{x:Static controls:ApplicationShellSurface.InsetWorkspaceMargin}"/>
         </DataTemplate>
 
         <DataTemplate DataType="vm:TerminalViewModel"
                       x:DataType="vm:TerminalViewModel">
-            <views:TerminalView/>
+            <views:TerminalView Background="Transparent" Margin="{x:Static controls:ApplicationShellSurface.InsetWorkspaceMargin}"/>
         </DataTemplate>
 
         <DataTemplate DataType="vm:TaskListViewModel"
                       x:DataType="vm:TaskListViewModel">
-            <views:TaskListView/>
+            <views:TaskListView Background="Transparent" Margin="{x:Static controls:ApplicationShellSurface.InsetWorkspaceMargin}"/>
         </DataTemplate>
 
         <DataTemplate DataType="vm:HomeDashboardViewModel"
@@ -154,15 +155,24 @@
 
         <Grid x:Name="ApplicationShell"
               IsVisible="{Binding IsDatabaseReady}"
-              ColumnDefinitions="200,*">
+              ClipToBounds="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{x:Static controls:ApplicationShellSurface.NavigationColumn}"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <controls:ApplicationShellSurface Grid.ColumnSpan="2"
+                                              Fill="{DynamicResource ShellSurface}"
+                                              IsHitTestVisible="False">
+                <controls:ApplicationShellSurface.Effect>
+                    <DropShadowEffect OffsetX="2" OffsetY="2" BlurRadius="8" Opacity="1"
+                                      Color="{DynamicResource ShellShadowColor}"/>
+                </controls:ApplicationShellSurface.Effect>
+            </controls:ApplicationShellSurface>
 
             <!-- Sidebar -->
 
-            <Border Grid.Column="0"
-                    Background="{DynamicResource Surface}"
-                    BorderBrush="{DynamicResource Background}"
-                    BorderThickness="0,0,1,0">
-
+            <Grid Grid.Column="0" ZIndex="1">
                 <Grid Margin="16,24,16,20"
                       RowDefinitions="Auto,Auto,*,Auto">
 
@@ -174,12 +184,14 @@
                           RowDefinitions="Auto,Auto"
                           HorizontalAlignment="Left">
 
-                        <Border Grid.Row="0"
-                                Height="3"
-                                Margin="0,0,0,10"
-                                CornerRadius="2"
-                                HorizontalAlignment="Stretch"
-                                Background="{DynamicResource Accent}"/>
+                        <controls:SidebarLoadingIndicator Grid.Row="0"
+                                                          Height="3"
+                                                          Margin="0,0,0,10"
+                                                          HorizontalAlignment="Stretch"
+                                                          IsHitTestVisible="False"
+                                                          IsLoading="{Binding IsSectionLoading}"
+                                                          TrackBrush="{DynamicResource Accent}"
+                                                          PulseColor="{DynamicResource SidebarPulseColor}"/>
 
                         <TextBlock Grid.Row="1"
                                    Text="{Binding AppWordmark}"
@@ -200,96 +212,83 @@
 
                     <!-- Main navigation -->
 
-                    <StackPanel Grid.Row="2"
-                                Spacing="6">
+                    <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <StackPanel Spacing="6">
 
-                        <Button Classes="sidebar-nav"
-                                Classes.active="{Binding IsHomeSelected}"
-                                Command="{Binding NavigateHomeCommand}"
-                                AutomationProperties.Name="{Binding NavHomeLabel}">
-                            <StackPanel Orientation="Horizontal"
-                                        Spacing="8"
-                                        VerticalAlignment="Center">
-                                <Path Classes="sidebar-icon"
-                                      Data="{StaticResource SidebarHomeIcon}"/>
-                                <TextBlock Text="{Binding NavHomeLabel}"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                            <Button Classes="sidebar-nav"
+                                    Classes.active="{Binding IsHomeSelected}"
+                                    Command="{Binding NavigateHomeCommand}"
+                                    AutomationProperties.Name="{Binding NavHomeLabel}">
+                                <Grid ColumnDefinitions="18,*" ColumnSpacing="8" VerticalAlignment="Center">
+                                    <Path Classes="sidebar-icon"
+                                          Data="{StaticResource SidebarHomeIcon}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding NavHomeLabel}" TextWrapping="Wrap"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
 
-                        <Button Classes="sidebar-nav"
-                                Classes.active="{Binding IsCalendarSelected}"
-                                Command="{Binding NavigateCalendarCommand}"
-                                AutomationProperties.Name="{Binding NavCalendarLabel}">
-                            <StackPanel Orientation="Horizontal"
-                                        Spacing="8"
-                                        VerticalAlignment="Center">
-                                <Path Classes="sidebar-icon"
-                                      Data="{StaticResource SidebarCalendarIcon}"/>
-                                <TextBlock Text="{Binding NavCalendarLabel}"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                            <Button Classes="sidebar-nav"
+                                    Classes.active="{Binding IsCalendarSelected}"
+                                    Command="{Binding NavigateCalendarCommand}"
+                                    AutomationProperties.Name="{Binding NavCalendarLabel}">
+                                <Grid ColumnDefinitions="18,*" ColumnSpacing="8" VerticalAlignment="Center">
+                                    <Path Classes="sidebar-icon"
+                                          Data="{StaticResource SidebarCalendarIcon}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding NavCalendarLabel}" TextWrapping="Wrap"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
 
-                        <Button Classes="sidebar-nav"
-                                Classes.active="{Binding IsTasksSelected}"
-                                Command="{Binding NavigateTasksCommand}"
-                                AutomationProperties.Name="{Binding NavTasksLabel}">
-                            <StackPanel Orientation="Horizontal"
-                                        Spacing="8"
-                                        VerticalAlignment="Center">
-                                <Path Classes="sidebar-icon"
-                                      Data="{StaticResource SidebarTasksIcon}"/>
-                                <TextBlock Text="{Binding NavTasksLabel}"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                            <Button Classes="sidebar-nav"
+                                    Classes.active="{Binding IsTasksSelected}"
+                                    Command="{Binding NavigateTasksCommand}"
+                                    AutomationProperties.Name="{Binding NavTasksLabel}">
+                                <Grid ColumnDefinitions="18,*" ColumnSpacing="8" VerticalAlignment="Center">
+                                    <Path Classes="sidebar-icon"
+                                          Data="{StaticResource SidebarTasksIcon}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding NavTasksLabel}" TextWrapping="Wrap"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
 
-                        <Button Classes="sidebar-nav"
-                                Classes.active="{Binding IsNewTaskSelected}"
-                                Command="{Binding NavigateNewTaskCommand}"
-                                AutomationProperties.Name="{Binding NavNewTaskLabel}">
-                            <StackPanel Orientation="Horizontal"
-                                        Spacing="8"
-                                        VerticalAlignment="Center">
-                                <Path Classes="sidebar-icon"
-                                      Data="{StaticResource SidebarQuickTaskIcon}"/>
-                                <TextBlock Text="{Binding NavNewTaskLabel}"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                            <Button Classes="sidebar-nav"
+                                    Classes.active="{Binding IsNewTaskSelected}"
+                                    Command="{Binding NavigateNewTaskCommand}"
+                                    AutomationProperties.Name="{Binding NavNewTaskLabel}">
+                                <Grid ColumnDefinitions="18,*" ColumnSpacing="8" VerticalAlignment="Center">
+                                    <Path Classes="sidebar-icon"
+                                          Data="{StaticResource SidebarQuickTaskIcon}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding NavNewTaskLabel}" TextWrapping="Wrap"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
 
-                        <Border Height="18"/>
+                            <Border Height="18"/>
 
-                        <Button Classes="sidebar-nav"
-                                Classes.active="{Binding IsReportsSelected}"
-                                Command="{Binding NavigateReportsCommand}"
-                                AutomationProperties.Name="{Binding NavReportsLabel}">
-                            <StackPanel Orientation="Horizontal"
-                                        Spacing="8"
-                                        VerticalAlignment="Center">
-                                <Path Classes="sidebar-icon"
-                                      Data="{StaticResource SidebarReportsIcon}"/>
-                                <TextBlock Text="{Binding NavReportsLabel}"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
+                            <Button Classes="sidebar-nav"
+                                    Classes.active="{Binding IsReportsSelected}"
+                                    Command="{Binding NavigateReportsCommand}"
+                                    AutomationProperties.Name="{Binding NavReportsLabel}">
+                                <Grid ColumnDefinitions="18,*" ColumnSpacing="8" VerticalAlignment="Center">
+                                    <Path Classes="sidebar-icon"
+                                          Data="{StaticResource SidebarReportsIcon}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding NavReportsLabel}" TextWrapping="Wrap"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
 
                     <!-- Bottom navigation -->
 
-                    <Border Grid.Row="3"
-                            Padding="0,16,0,0"
-                            BorderBrush="{DynamicResource Background}"
-                            BorderThickness="0,1,0,0">
+                    <Border Grid.Row="3" Padding="0,12,0,0">
 
                         <Button Classes="sidebar-nav"
                                 Classes.active="{Binding IsSettingsSelected}"
                                 Command="{Binding NavigateSettingsCommand}"
                                 AutomationProperties.Name="{Binding NavSettingsLabel}">
-                            <StackPanel Orientation="Horizontal"
-                                        Spacing="8"
-                                        VerticalAlignment="Center">
+                            <Grid ColumnDefinitions="18,*" ColumnSpacing="8" VerticalAlignment="Center">
 
                                 <!-- Bounce + clockwise gear rotation -->
                                 <Path Classes="sidebar-icon settings-gear"
@@ -303,40 +302,30 @@
                                     </Path.RenderTransform>
                                 </Path>
 
-                                <TextBlock Text="{Binding NavSettingsLabel}"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
+                                <TextBlock Grid.Column="1" Text="{Binding NavSettingsLabel}" TextWrapping="Wrap"
+                                               VerticalAlignment="Center"/>
+                            </Grid>
                         </Button>
                     </Border>
 
                 </Grid>
-            </Border>
+            </Grid>
 
             <!-- Main content -->
 
-            <Grid Grid.Column="1"
-                  RowDefinitions="Auto,*"
-                  Background="{DynamicResource Background}">
+            <Grid Grid.Column="1">
 
                 <!-- Page header -->
 
-                <Border Grid.Row="0"
-                        IsVisible="{Binding ShowSectionHeading}"
-                        Background="{DynamicResource Surface}"
-                        BorderBrush="{DynamicResource Background}"
-                        BorderThickness="0,0,0,1"
-                        Padding="30,24">
+                <Border Classes="shell-header" ZIndex="1"
+                        IsVisible="{Binding ShowSectionHeading}">
 
-                    <TextBlock Text="{Binding CurrentPageTitle}"
-                               FontSize="22"
-                               FontWeight="SemiBold"
-                               TextWrapping="Wrap"
-                               Foreground="{DynamicResource PrimaryText}"/>
+                    <TextBlock Classes="shell-section-heading" Text="{Binding CurrentPageTitle}"/>
                 </Border>
 
                 <!-- Page content -->
 
-                <Grid Grid.Row="1">
+                <Grid>
                     <ContentControl IsVisible="{Binding !IsSettingsSelected}"
                                     HorizontalContentAlignment="Stretch"
                                     VerticalContentAlignment="Stretch"

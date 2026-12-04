@@ -58,6 +58,10 @@ public sealed partial class TaskListViewModel :
     [ObservableProperty]
     private bool _isLoading;
 
+    // Keep the list's existing loading and empty-state behavior during debounce.
+    [ObservableProperty]
+    private bool _isReadingTasks;
+
     [ObservableProperty]
     private bool _areFiltersExpanded;
 
@@ -427,6 +431,7 @@ public sealed partial class TaskListViewModel :
         // the table with the deleted task.
         ++_loadVersion;
         _loadCancellation?.Cancel();
+        IsReadingTasks = false;
         IsLoading = false;
 
         try
@@ -593,6 +598,8 @@ public sealed partial class TaskListViewModel :
         var token = cancellation.Token;
 
         previous?.Cancel();
+        if (debounce)
+            IsReadingTasks = false;
 
         try
         {
@@ -620,6 +627,8 @@ public sealed partial class TaskListViewModel :
                 _hasLoaded = true;
                 return;
             }
+
+            IsReadingTasks = true;
 
             if (refreshStatuses || !_statusesLoaded)
             {
@@ -667,6 +676,7 @@ public sealed partial class TaskListViewModel :
         {
             if (IsCurrent(version, token))
             {
+                IsReadingTasks = false;
                 IsLoading = false;
                 NotifyEmptyState();
                 _loadCancellation = null;
@@ -952,6 +962,7 @@ public sealed partial class TaskListViewModel :
 
         _loadCancellation?.Cancel();
         _loadCancellation = null;
+        IsReadingTasks = false;
     }
 }
 
