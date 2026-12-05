@@ -130,6 +130,7 @@ public sealed partial class TaskListViewModel
                !IsDeleting &&
                !IsDeleteConfirmationOpen &&
                !IsLoading &&
+               !_isRefreshingInline &&
                _loadCancellation is null &&
                !HasDateRangeError &&
                !HasLoadError &&
@@ -145,6 +146,9 @@ public sealed partial class TaskListViewModel
         }
 
         // The guard above confirms task is non-null and still displayed.
+        if (GuardInlineMutation(() => OpenTaskFromList(task)))
+            return;
+
         SelectedTask = task;
         TaskOpenRequested?.Invoke(task!.Id);
     }
@@ -159,6 +163,7 @@ public sealed partial class TaskListViewModel
             return;
         }
 
-        TaskCreationRequested?.Invoke();
+        if (!GuardInlineMutation(CreateFullTask))
+            TaskCreationRequested?.Invoke();
     }
 }

@@ -7,6 +7,7 @@ using Daycord.Core.Application.Models;
 using Daycord.Core.Application.Services;
 using Daycord.Core.Domain.Entities;
 using Daycord.Desktop.Localization;
+using Daycord.Desktop.Settings;
 
 namespace Daycord.Desktop.ViewModels;
 
@@ -16,6 +17,8 @@ public sealed partial class TaskListViewModel :
 {
     private readonly TaskService _tasks;
     private readonly ILocalizationService _localization;
+
+    private readonly IAppSettingsService _appSettings;
 
     private CancellationTokenSource? _loadCancellation;
     private int _loadVersion;
@@ -34,23 +37,47 @@ public sealed partial class TaskListViewModel :
     // Never replace the collection bound to the ListBox.
     private readonly ObservableCollection<TaskListRowViewModel> _rows = new();
 
-    [ObservableProperty]
     private string _searchText = string.Empty;
+    public string SearchText
+    {
+        get => _searchText;
+        set => SetInlineGuardedFilter(ref _searchText, value, () => SearchText = value, OnSearchTextChanged);
+    }
 
-    [ObservableProperty]
     private TaskListStatusOption? _selectedStatus;
+    public TaskListStatusOption? SelectedStatus
+    {
+        get => _selectedStatus;
+        set => SetInlineGuardedFilter(ref _selectedStatus, value, () => SelectedStatus = value, OnSelectedStatusChanged);
+    }
 
-    [ObservableProperty]
     private DateTimeOffset? _dateFrom;
+    public DateTimeOffset? DateFrom
+    {
+        get => _dateFrom;
+        set => SetInlineGuardedFilter(ref _dateFrom, value, () => DateFrom = value, OnDateFromChanged);
+    }
 
-    [ObservableProperty]
     private DateTimeOffset? _dateTo;
+    public DateTimeOffset? DateTo
+    {
+        get => _dateTo;
+        set => SetInlineGuardedFilter(ref _dateTo, value, () => DateTo = value, OnDateToChanged);
+    }
 
-    [ObservableProperty]
     private TaskListSortOption? _selectedSort;
+    public TaskListSortOption? SelectedSort
+    {
+        get => _selectedSort;
+        set => SetInlineGuardedFilter(ref _selectedSort, value, () => SelectedSort = value, OnSelectedSortChanged);
+    }
 
-    [ObservableProperty]
     private bool _isDescending = true;
+    public bool IsDescending
+    {
+        get => _isDescending;
+        set => SetInlineGuardedFilter(ref _isDescending, value, () => IsDescending = value, OnIsDescendingChanged);
+    }
 
     [ObservableProperty]
     private TaskListRowViewModel? _selectedTask;
@@ -73,13 +100,16 @@ public sealed partial class TaskListViewModel :
 
     public TaskListViewModel(
         TaskService tasks,
-        ILocalizationService localization)
+        ILocalizationService localization,
+        IAppSettingsService appSettings)
     {
         _tasks = tasks
             ?? throw new ArgumentNullException(nameof(tasks));
 
         _localization = localization
             ?? throw new ArgumentNullException(nameof(localization));
+
+        _appSettings = appSettings ?? throw new ArgumentNullException(nameof(appSettings));
 
         Items = new ReadOnlyObservableCollection<TaskListRowViewModel>(_rows);
 
@@ -294,9 +324,11 @@ public sealed partial class TaskListViewModel :
     [RelayCommand]
     private Task RetryAsync()
     {
-        return _disposed || IsDeleting
-            ? Task.CompletedTask
-            : LoadAsync(refreshStatuses: !_statusesLoaded);
+        if (_disposed || IsDeleting || _isRefreshingInline)
+            return Task.CompletedTask;
+        if (GuardInlineMutation(() => _ = RetryAsync()))
+            return Task.CompletedTask;
+        return LoadAsync(refreshStatuses: !_statusesLoaded);
     }
 
     // Filter commands
@@ -309,7 +341,8 @@ public sealed partial class TaskListViewModel :
             return;
         }
 
-        AreFiltersExpanded = !AreFiltersExpanded;
+        if (!GuardInlineMutation(ToggleFilters))
+            AreFiltersExpanded = !AreFiltersExpanded;
     }
 
     [RelayCommand]
@@ -319,6 +352,9 @@ public sealed partial class TaskListViewModel :
         {
             return;
         }
+
+        if (GuardInlineMutation(ResetFilters))
+            return;
 
         _suppressReload = true;
 
@@ -372,6 +408,12 @@ public sealed partial class TaskListViewModel :
         }
 
         var task = SelectedTask!;
+        if (GuardInlineMutation(() =>
+            {
+                if (ReferenceEquals(SelectedTask, task))
+                    RequestDelete();
+            }))
+            return;
 
         // Capture the identity now, not on confirmation.
         // A later selection change must never change
@@ -497,39 +539,39 @@ public sealed partial class TaskListViewModel :
 
     // Property changes
 
-    partial void OnSearchTextChanged(string value)
+    private void OnSearchTextChanged(string value)
     {
         NotifyFilterState();
         QueueLoad(debounce: true);
     }
 
-    partial void OnSelectedStatusChanged(
+    private void OnSelectedStatusChanged(
         TaskListStatusOption? value)
     {
         NotifyFilterState();
         QueueLoad();
     }
 
-    partial void OnDateFromChanged(DateTimeOffset? value)
+    private void OnDateFromChanged(DateTimeOffset? value)
     {
         NotifyFilterState();
         QueueLoad();
     }
 
-    partial void OnDateToChanged(DateTimeOffset? value)
+    private void OnDateToChanged(DateTimeOffset? value)
     {
         NotifyFilterState();
         QueueLoad();
     }
 
-    partial void OnSelectedSortChanged(
+    private void OnSelectedSortChanged(
         TaskListSortOption? value)
     {
         NotifyFilterState();
         QueueLoad();
     }
 
-    partial void OnIsDescendingChanged(bool value)
+    private void OnIsDescendingChanged(bool value)
     {
         OnPropertyChanged(nameof(DirectionLabel));
         NotifyFilterState();
@@ -641,6 +683,7 @@ public sealed partial class TaskListViewModel :
                     return;
                 }
 
+                _inlineStatuses = statuses;
                 ReplaceStatuses(statuses);
                 _statusesLoaded = true;
             }
@@ -936,6 +979,8 @@ public sealed partial class TaskListViewModel :
 
         OnPropertyChanged(nameof(DateRangeErrorMessage));
         OnPropertyChanged(nameof(LoadErrorMessage));
+        OnPropertyChanged(nameof(InlineRefreshError));
+        InlineChanged?.Invoke();
 
         OnPropertyChanged(nameof(DeleteButtonLabel));
         OnPropertyChanged(nameof(DeleteConfirmationTitle));
@@ -955,6 +1000,7 @@ public sealed partial class TaskListViewModel :
             return;
         }
 
+        CloseInline();
         _disposed = true;
 
         _localization.PropertyChanged -=

@@ -15,12 +15,6 @@ namespace Daycord.Desktop.ViewModels;
 
 public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
 {
-    private static readonly string[] DateFormats =
-    [
-        "dd.MM.yyyy", "d.M.yyyy", "yyyy-MM-dd", "yyyy/MM/dd",
-        "MM/dd/yyyy", "M/d/yyyy", "dd/MM/yyyy", "d/M/yyyy"
-    ];
-
     private readonly TaskService _tasks;
     private readonly TaskCreationDates _creationDates = new();
     private bool _updatingCalendarDate;
@@ -870,25 +864,8 @@ public sealed partial class TaskDetailsViewModel : ObservableObject, IDisposable
     private bool TryGetWorkDate(out DateOnly date) =>
         TryParseDate(WorkDateInputText?.Trim(), out date);
 
-    private bool TryParseDate(
-        string? value,
-        out DateOnly result)
-    {
-        result = default;
-
-        return !string.IsNullOrWhiteSpace(value) &&
-               (DateOnly.TryParseExact(
-                    value,
-                    DateFormats,
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.None,
-                    out result) ||
-                DateOnly.TryParse(
-                    value,
-                    DateCulture,
-                    DateTimeStyles.None,
-                    out result));
-    }
+    private bool TryParseDate(string? value, out DateOnly result) =>
+        TaskTimeDateInput.TryParse(value, DateCulture, out result);
 
     public void SelectCalendarDate(DateTime date)
     {

@@ -127,6 +127,13 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (DataContext is MainWindowViewModel { TaskListPage: { InlineEditor: not null } tasks })
+        {
+            e.Cancel = true;
+            tasks.RequestLeaveInline(() => Avalonia.Threading.Dispatcher.UIThread.Post(Close));
+            return;
+        }
+
         if (_allowCloseAfterSaving)
             return;
 

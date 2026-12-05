@@ -1,0 +1,214 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Daycord.Desktop.ViewModels"
+             xmlns:views="using:Daycord.Desktop.Views"
+             x:Class="Daycord.Desktop.Views.TaskListInlineHost"
+             Focusable="False">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.inline-label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
+        </Style>
+        <Style Selector="Button.inline-option">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="TextBox.task-entry-field">
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource SidebarSelectedBackground}" />
+            <Setter Property="SelectionForegroundBrush" Value="{DynamicResource PrimaryText}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource PrimaryText}" />
+        </Style>
+        <Style Selector="TextBox.task-entry-field /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource Background}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SidebarSelectedBackground}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="TextBox.task-entry-field:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource SecondaryText}" />
+        </Style>
+        <Style Selector="TextBox.task-entry-field.invalid /template/ Border#PART_BorderElement,
+                         TextBox.task-entry-field:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource NavigationAccent}" />
+        </Style>
+        <Style Selector="Button.inline-option, Button.task-action">
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+        </Style>
+        <Style Selector="Button.inline-option">
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Button.inline-option /template/ ContentPresenter#PART_ContentPresenter,
+                         Button.inline-option.active-mode:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                         Button.inline-option.active-mode:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource PrimaryText}" />
+        </Style>
+        <Style Selector="Button.inline-option.current /template/ ContentPresenter#PART_ContentPresenter,
+                         Button.inline-option:not(.active-mode):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}" />
+        </Style>
+        <Style Selector="Button.inline-option:not(.active-mode):pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SidebarSelectedHoverBackground}" />
+        </Style>
+        <Style Selector="Button.inline-option:focus-visible /template/ ContentPresenter#PART_ContentPresenter,
+                         Button.task-action:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource NavigationAccent}" />
+        </Style>
+        <Style Selector="Button.record-option /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.15" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.13" />
+                </Transitions>
+            </Setter>
+            <Setter Property="RenderTransform" Value="scale(1)" />
+        </Style>
+        <Style Selector="Button.record-option:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}" />
+        </Style>
+        <Style Selector="Button.record-option:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SidebarSelectedHoverBackground}" />
+            <Setter Property="RenderTransform" Value="scale(0.985)" />
+        </Style>
+        <Style Selector="Button.record-option Path.record-chevron">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="RenderTransform" Value="translateX(-4px)" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.record-option:pointerover Path.record-chevron,
+                         Button.record-option:focus-visible Path.record-chevron">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="RenderTransform" Value="translateX(0px)" />
+        </Style>
+    </UserControl.Styles>
+    <Canvas x:Name="Layer">
+        <Border x:Name="Surface" Classes="floating-panel" IsVisible="False" />
+        <Panel x:Name="ContentFrame" IsVisible="False">
+            <StackPanel Margin="12" KeyboardNavigation.TabNavigation="Cycle">
+                <StackPanel x:Name="EditorHeader" Margin="0,0,0,8" Spacing="8">
+                    <Grid x:Name="HeadingRow" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+                        <Path x:Name="HeadingIcon" Width="15" Height="15" Stretch="Uniform"
+                              Stroke="{DynamicResource SecondaryText}" StrokeThickness="1.5"
+                              VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="EditorTitle" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock x:Name="TaskTitle" Classes="inline-label" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button x:Name="BackToRecords" Grid.Column="2" Theme="{StaticResource NavigationBackButton}"
+                                Classes="compact" Click="OnBackToRecords" />
+                    </Grid>
+                    <ProgressBar x:Name="Progress" Height="3" IsIndeterminate="True"
+                                 Foreground="{DynamicResource Accent}" />
+                    <Grid x:Name="ModeSwitch" ColumnDefinitions="*,*" ClipToBounds="True">
+                        <Border Grid.ColumnSpan="2" Background="{DynamicResource Background}" CornerRadius="7" />
+                        <Border x:Name="ModeIndicator" Grid.ColumnSpan="2" Margin="2" HorizontalAlignment="Left"
+                                Background="{DynamicResource SidebarSelectedBackground}" CornerRadius="6"
+                                IsHitTestVisible="False" />
+                        <Button x:Name="RecordsMode" Classes="inline-option" HorizontalContentAlignment="Center"
+                                Click="OnRecordsMode" />
+                        <Button x:Name="NewMode" Grid.Column="1" Classes="inline-option"
+                                HorizontalContentAlignment="Center" Click="OnNewMode" />
+                    </Grid>
+                </StackPanel>
+                <ScrollViewer x:Name="EditorScroll" HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel x:Name="EditorBody" Spacing="8">
+                        <Panel>
+                            <Panel x:Name="EditorContext">
+                                <StackPanel x:Name="StatusOptions" Spacing="2" />
+                                <ItemsControl x:Name="RecordList" Focusable="True" IsTabStop="False" FocusAdorner="{x:Null}"
+                                              AutomationProperties.Name="{Binding #RecordsMode.Content}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:TaskInlineDisplayRecord">
+                                            <Button Classes="inline-option record-option" Click="OnRecordClick"
+                                                    AutomationProperties.Name="{Binding Label}">
+                                                <Grid ColumnDefinitions="*,Auto,16" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+                                                    <TextBlock Text="{Binding Date}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Duration}" FontWeight="SemiBold" />
+                                                    <Path Grid.Column="2" Classes="record-chevron" Width="8" Height="11" Stretch="Uniform"
+                                                          HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                          StrokeThickness="1.5" StrokeLineCap="Round" IsHitTestVisible="False"
+                                                          Stroke="{DynamicResource NavigationAccent}" Data="{StaticResource CalendarNextMonthIcon}" />
+                                                    <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding Description}"
+                                                               Classes="inline-label" IsVisible="{Binding HasDescription}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="{Binding Note}"
+                                                               Classes="inline-label" IsVisible="{Binding HasNote}" TextTrimming="CharacterEllipsis" />
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel x:Name="RecordForm" x:DataType="vm:TaskListInlineEditor" Spacing="8">
+                                    <Grid x:Name="DateAndDuration" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                                        <StackPanel x:Name="DateField" Spacing="3">
+                                            <TextBlock x:Name="DateLabel" Classes="inline-label" />
+                                            <Grid x:Name="DateSegment" ColumnDefinitions="*,Auto">
+                                                <TextBox x:Name="DateInput" Classes="task-entry-field"
+                                                         Text="{Binding DateInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                                <Button Grid.Column="1" x:Name="CalendarButton" Classes="task-action"
+                                                        Padding="7,3" Click="OnCalendarClick">
+                                                    <Path Width="14" Height="14" Stretch="Uniform"
+                                                          Stroke="{DynamicResource SecondaryText}" StrokeThickness="1.6"
+                                                          Data="{StaticResource CalendarPickerIcon}" />
+                                                </Button>
+                                            </Grid>
+                                        </StackPanel>
+                                        <StackPanel x:Name="DurationField" Grid.Column="1" Spacing="3">
+                                            <TextBlock x:Name="DurationLabel" Classes="inline-label" />
+                                            <TextBox x:Name="DurationInput" Classes="task-entry-field"
+                                                     Text="{Binding DurationInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel x:Name="WorkFields" Spacing="4">
+                                        <TextBlock x:Name="DescriptionLabel" Classes="inline-label" />
+                                        <TextBox x:Name="DescriptionInput" Classes="task-entry-field" AcceptsReturn="True"
+                                                 MinHeight="40" MaxHeight="88" TextWrapping="Wrap"
+                                                 Text="{Binding DescriptionInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBlock x:Name="NoteLabel" Classes="inline-label" />
+                                        <TextBox x:Name="NoteInput" Classes="task-entry-field" AcceptsReturn="True"
+                                                 MinHeight="40" MaxHeight="88" TextWrapping="Wrap"
+                                                 Text="{Binding NoteInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Panel>
+                            <Canvas IsHitTestVisible="False">
+                                <Image x:Name="OutgoingContext" IsVisible="False" Stretch="None" />
+                            </Canvas>
+                        </Panel>
+                        <TextBlock x:Name="ErrorText" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" />
+                        <Button x:Name="RetryLoad" Classes="task-action" Click="OnRetryLoad" />
+                    </StackPanel>
+                </ScrollViewer>
+                <StackPanel x:Name="EditorFooter" Margin="0,8,0,0" Spacing="8">
+                    <Grid x:Name="FormActions" ColumnDefinitions="*,*" ColumnSpacing="6">
+                        <Button x:Name="CancelButton" Classes="task-action" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                Click="OnCancel" />
+                        <Button x:Name="SaveButton" Grid.Column="1" VerticalAlignment="Stretch" Theme="{StaticResource PrimaryActionButton}"
+                                Classes="compact" HorizontalAlignment="Stretch" Click="OnSave" />
+                    </Grid>
+                    <StackPanel x:Name="DiscardPrompt" Spacing="6">
+                        <TextBlock x:Name="DiscardMessage" TextWrapping="Wrap" />
+                        <WrapPanel Orientation="Horizontal">
+                            <Button x:Name="KeepButton" Classes="task-action" Click="OnKeep" Margin="0,0,6,4" />
+                            <Button x:Name="DiscardButton" Classes="task-action" Click="OnDiscard" Margin="0,0,0,4" />
+                        </WrapPanel>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Panel>
+        <views:DaycordCalendarView x:Name="Calendar" />
+    </Canvas>
+</UserControl>

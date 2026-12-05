@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Daycord.Desktop.ViewModels"
+             xmlns:controls="using:Daycord.Desktop.Controls"
              xmlns:views="using:Daycord.Desktop.Views"
              x:Class="Daycord.Desktop.Views.TaskListView"
              x:DataType="vm:TaskListViewModel"
@@ -73,10 +74,57 @@
             <Setter Property="Opacity" Value="0" />
         </Style>
 
-        <Style Selector="Border.task-status TextBlock">
+        <Style Selector="Button.inline-cell">
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Margin" Value="3,0" />
+            <Setter Property="Padding" Value="5,2" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.14" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.inline-cell:pointerover, Button.inline-cell.inline-open">
+            <Setter Property="Background" Value="{DynamicResource SidebarSelectedBackground}" />
+        </Style>
+        <Style Selector="Button.inline-cell:pressed, Button.inline-cell.inline-busy">
+            <Setter Property="Background" Value="{DynamicResource SidebarSelectedHoverBackground}" />
+        </Style>
+        <Style Selector="Button.inline-cell controls|EditableHeadingText">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="UnderlineProgress" Duration="0:0:0.14" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.inline-cell:pointerover controls|EditableHeadingText,
+                         Button.inline-cell:focus-visible controls|EditableHeadingText">
+            <Setter Property="UnderlineProgress" Value="1" />
+        </Style>
+        <Style Selector="Button.inline-cell.inline-open controls|EditableHeadingText">
+            <Style.Animations>
+                <Animation Duration="0:0:0.28" Easing="CubicEaseOut">
+                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.68" /></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Button.inline-cell Path.inline-indicator">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="Transitions">
+                <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.14" /></Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.inline-cell:pointerover Path.inline-indicator,
+                         Button.inline-cell:focus-visible Path.inline-indicator,
+                         Button.inline-cell.inline-open Path.inline-indicator">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Button.inline-status controls|EditableHeadingText">
             <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
         </Style>
-        <Style Selector="Border.task-status.completed TextBlock">
+        <Style Selector="Button.inline-status.completed controls|EditableHeadingText">
             <Setter Property="Foreground" Value="{DynamicResource Accent}" />
         </Style>
     </UserControl.Styles>
@@ -252,7 +300,6 @@
                             <Button Classes="task-action"
                                     Margin="0,0,0,7"
                                     Content="{Binding ResetFiltersLabel}"
-                                    Command="{Binding ResetFiltersCommand}"
                                     Click="OnResetFiltersClick" />
                         </WrapPanel>
                     </Border>
@@ -289,6 +336,12 @@
                                 Content="{Binding RetryLabel}"
                                 Command="{Binding RetryCommand}"
                                 VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid IsVisible="{Binding HasInlineRefreshError}" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="{Binding InlineRefreshError}" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource PrimaryText}" />
+                        <Button Grid.Column="1" Classes="task-action" Content="{Binding RetryLabel}"
+                                Command="{Binding RetryInlineRefreshCommand}" />
                     </Grid>
                 </StackPanel>
 
@@ -428,38 +481,53 @@
                                                                TextWrapping="NoWrap"
                                                                Foreground="{DynamicResource SecondaryText}" />
 
-                                                    <TextBlock Grid.Column="3"
-                                                               Text="{Binding PlannedText}"
-                                                               Margin="4,0,8,0"
-                                                               TextAlignment="Right"
-                                                               VerticalAlignment="Center"
-                                                               FontSize="11"
-                                                               FontFamily="Menlo, Consolas, Courier New"
-                                                               Foreground="{DynamicResource PrimaryText}" />
+                                                    <Button Grid.Column="3" Classes="inline-cell"
+                                                            Theme="{StaticResource EditableHeadingButton}" Tag="Planned"
+                                                            ToolTip.Tip="{Binding EditPlannedLabel}"
+                                                            AutomationProperties.Name="{Binding EditPlannedLabel}"
+                                                            Click="OnInlineCellClick">
+                                                        <Grid ColumnDefinitions="*,8" ColumnSpacing="3">
+                                                            <controls:EditableHeadingText Text="{Binding PlannedText}"
+                                                                                          FontSize="11" FontFamily="Menlo, Consolas, Courier New"
+                                                                                          HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                            <Path Grid.Column="1" Classes="inline-indicator" Width="6" Height="5"
+                                                                  VerticalAlignment="Center" Data="{StaticResource CalendarNextMonthIcon}"
+                                                                  Stroke="{DynamicResource SecondaryText}" StrokeThickness="1.5"
+                                                                  Stretch="Uniform" RenderTransform="rotate(90deg)" />
+                                                        </Grid>
+                                                    </Button>
 
-                                                    <TextBlock Grid.Column="4"
-                                                               Text="{Binding ActualText}"
-                                                               Margin="4,0,8,0"
-                                                               TextAlignment="Right"
-                                                               VerticalAlignment="Center"
-                                                               FontSize="11"
-                                                               FontFamily="Menlo, Consolas, Courier New"
-                                                               Foreground="{DynamicResource PrimaryText}" />
+                                                    <Button Grid.Column="4" Classes="inline-cell"
+                                                            Theme="{StaticResource EditableHeadingButton}" Tag="Actual"
+                                                            ToolTip.Tip="{Binding EditActualLabel}"
+                                                            AutomationProperties.Name="{Binding EditActualLabel}"
+                                                            Click="OnInlineCellClick">
+                                                        <Grid ColumnDefinitions="*,8" ColumnSpacing="3">
+                                                            <controls:EditableHeadingText Text="{Binding ActualText}"
+                                                                                          FontSize="11" FontFamily="Menlo, Consolas, Courier New"
+                                                                                          HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                            <Path Grid.Column="1" Classes="inline-indicator" Width="6" Height="5"
+                                                                  VerticalAlignment="Center" Data="{StaticResource CalendarNextMonthIcon}"
+                                                                  Stroke="{DynamicResource SecondaryText}" StrokeThickness="1.5"
+                                                                  Stretch="Uniform" RenderTransform="rotate(90deg)" />
+                                                        </Grid>
+                                                    </Button>
 
-                                                    <Border Grid.Column="5"
-                                                            Classes="task-status"
-                                                            Classes.completed="{Binding IsCompleted}"
-                                                            Background="{DynamicResource Background}"
-                                                            CornerRadius="4"
-                                                            Padding="6,3"
-                                                            Margin="10,0,8,0"
-                                                            HorizontalAlignment="Left"
-                                                            VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding StatusText}"
-                                                                   FontSize="11"
-                                                                   TextTrimming="CharacterEllipsis"
-                                                                   MaxWidth="94" />
-                                                    </Border>
+                                                    <Button Grid.Column="5" Classes="inline-cell inline-status" Classes.completed="{Binding IsCompleted}"
+                                                            Theme="{StaticResource EditableHeadingButton}" Tag="Status"
+                                                            ToolTip.Tip="{Binding EditStatusLabel}"
+                                                            AutomationProperties.Name="{Binding EditStatusLabel}"
+                                                            Click="OnInlineCellClick">
+                                                        <Grid ColumnDefinitions="*,8" ColumnSpacing="3">
+                                                            <controls:EditableHeadingText Text="{Binding StatusText}"
+                                                                                          FontSize="11"
+                                                                                          HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                                            <Path Grid.Column="1" Classes="inline-indicator" Width="6" Height="5"
+                                                                  VerticalAlignment="Center" Data="{StaticResource CalendarNextMonthIcon}"
+                                                                  Stroke="{DynamicResource SecondaryText}" StrokeThickness="1.5"
+                                                                  Stretch="Uniform" RenderTransform="rotate(90deg)" />
+                                                        </Grid>
+                                                    </Button>
 
                                                     <!-- No layout shift: the action column is always reserved. -->
                                                     <Button Grid.Column="6"
@@ -513,6 +581,8 @@
             <!-- Shared Graphite & Amber calendar, also used by Quick Task and Reports. -->
             <views:DaycordCalendarView x:Name="TaskFilterCalendar" />
         </Grid>
+
+        <views:TaskListInlineHost x:Name="InlineHost" ZIndex="5" />
 
         <!-- Delete confirmation -->
         <Grid x:Name="DeleteConfirmationOverlay"

@@ -379,4 +379,43 @@
     <data name="SettingsSaved"><value>Настройки сохранены.</value></data>
     <data name="SettingsSaveFailed"><value>Не удалось сохранить настройки. Предыдущие значения остаются активными.</value></data>
     <data name="SettingsInvalidDuration"><value>Введите длительность от 1m до 24h (например, 8h или 7h 30m). Единица d здесь не допускается.</value></data>
+  <data name="TaskInlinePlan" xml:space="preserve">
+    <value>Плановое время</value>
+  </data>
+  <data name="TaskInlineActual" xml:space="preserve">
+    <value>Фактическое время</value>
+  </data>
+  <data name="TaskInlineCurrent" xml:space="preserve">
+    <value>Текущая запись</value>
+  </data>
+  <data name="TaskInlineRecords" xml:space="preserve">
+    <value>Записи</value>
+  </data>
+  <data name="TaskInlineNew" xml:space="preserve">
+    <value>+ Новая</value>
+  </data>
+  <data name="TaskInlineSelected" xml:space="preserve">
+    <value>Выбрано</value>
+  </data>
+  <data name="TaskInlineDiscardPrompt" xml:space="preserve">
+    <value>Отбросить изменения этой записи?</value>
+  </data>
+  <data name="TaskInlineReadError" xml:space="preserve">
+    <value>Не удалось загрузить записи времени.</value>
+  </data>
+  <data name="TaskInlineWriteError" xml:space="preserve">
+    <value>Не удалось сохранить изменение. Попробуйте ещё раз.</value>
+  </data>
+  <data name="TaskInlineMissing" xml:space="preserve">
+    <value>Задача или запись больше недоступна.</value>
+  </data>
+  <data name="TaskInlineRefreshError" xml:space="preserve">
+    <value>Сохранено. Не удалось обновить список задач.</value>
+  </data>
+  <data name="TaskInlineDateInvalid" xml:space="preserve">
+    <value>Введите корректную дату.</value>
+  </data>
+  <data name="TaskInlineDurationInvalid" xml:space="preserve">
+    <value>Введите положительную длительность, например 1 ч 30 мин.</value>
+  </data>
 </root>
