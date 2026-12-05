@@ -387,6 +387,45 @@ duration expressions.
 
 Changing the setting does not recalculate saved durations.
 
+### Contextual time editing in Tasks
+
+[TaskListViewModel.Inline](../src/Daycord.Desktop/ViewModels/TaskListViewModel.Inline.cs)
+owns one editing session at a time. A session targets a task and
+field, with a record ID when editing an existing entry. It reads
+only the selected time history on demand. The initial view follows
+the number of records: creation for zero, editing for one, and
+the history for two or more. Each save writes one record through
+`TaskService`. Status changes use `ChangeStatusAsync`.
+The tracked repository marks successful writes for backup.
+
+Writes and refreshes have separate outcomes. A failed write keeps
+the draft. After a successful write, retry repeats only the read.
+Time totals update the existing row. Status changes respect the
+active filter and SQLite sort order. Tasks owns row identity,
+scroll anchoring, focus restoration, and guards for leaving with
+an unsaved draft.
+
+[TaskListInlineHost](../src/Daycord.Desktop/Views/TaskListInlineHost.axaml)
+contains the time form, record list, and mode switch as one view.
+Its [code-behind](../src/Daycord.Desktop/Views/TaskListInlineHost.axaml.cs)
+measures the header, body, and footer independently from the
+animated surface. Only the body scrolls when space is limited.
+The animated clip follows the surface and is cleared when the
+transition ends. [TaskListView.Inline](../src/Daycord.Desktop/Views/TaskListView.Inline.cs)
+resolves the anchor from the current row container and cell kind.
+A hidden or recycled cell cannot become the anchor for a different
+task.
+
+For reuse across Tasks and Task Details, separate the time editor
+content and session from the Tasks host. The shared session needs
+task and record identities, default dates, culture, duration
+settings, and time operations. Task List filtering, sorting,
+and row refresh belong to the list. Task Details owns its task
+lifecycle, time summaries, delete confirmation, and retention of
+multiple work-entry drafts. The shared date parser
+[`TaskTimeDateInput`](../src/Daycord.Desktop/ViewModels/TaskTimeDateInput.cs)
+and the duration parser can be used independently of either view.
+
 ## 9. Navigation
 
 Navigation is coordinated through:

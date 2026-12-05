@@ -50,6 +50,7 @@ public partial class TaskListView : UserControl
     private readonly double _targetDeleteBlur;
     private readonly Grid _tableContent;
     private readonly DaycordCalendarView _calendar;
+    private readonly TaskListInlineHost _inlineHost;
 
     private TextBox? _activeDateInput;
 
@@ -92,6 +93,7 @@ public partial class TaskListView : UserControl
 
         _tableContent = Required<Grid>("TableContent");
         _calendar = Required<DaycordCalendarView>("TaskFilterCalendar");
+        _inlineHost = Required<TaskListInlineHost>("InlineHost");
         _calendar.DateSelected += OnCalendarDateSelected;
 
         // Tunnel events let the table retain its native ListBox selection.
@@ -169,6 +171,7 @@ public partial class TaskListView : UserControl
 
             _loadedViewModel = viewModel;
             viewModel.PropertyChanged += OnViewModelPropertyChanged;
+            ConnectInline(viewModel);
 
             SyncDateInput(_fromInput, viewModel.DateFrom);
             SyncDateInput(_toInput, viewModel.DateTo);
@@ -391,6 +394,7 @@ public partial class TaskListView : UserControl
     {
         if (_loadedViewModel is not null)
         {
+            DisconnectInline(_loadedViewModel);
             _loadedViewModel.PropertyChanged -=
                 OnViewModelPropertyChanged;
         }
@@ -725,6 +729,23 @@ public partial class TaskListView : UserControl
             return;
         }
 
+        if (_inlineHost.CalendarOpen)
+        {
+            _inlineHost.CloseCalendar(restoreFocus: true);
+            e.Handled = true;
+            return;
+        }
+
+        if (viewModel.InlineEditor is { } editor && !_inlineHost.ContainsInput(e.Source))
+        {
+            e.Handled = true;
+            if (editor.PendingAction is not null)
+                viewModel.ResolveInlineDiscard(false);
+            else
+                viewModel.CloseInline();
+            return;
+        }
+
         if (IsFromTaskTable(e.Source))
         {
             viewModel.SelectedTask = null;
@@ -751,7 +772,7 @@ public partial class TaskListView : UserControl
         if (e.Handled ||
             _deleteConfirmationOverlay.IsVisible ||
             e.ClickCount != 2 ||
-            IsOpenButtonEvent(e.Source) ||
+            IsOpenButtonEvent(e.Source) || FindInlineCell(e.Source) is not null ||
             !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;
@@ -770,10 +791,20 @@ public partial class TaskListView : UserControl
         object? sender,
         KeyEventArgs e)
     {
+        if (!e.Handled && e.Key == Key.Tab && !e.KeyModifiers.HasFlag(KeyModifiers.Shift) &&
+            e.Source is ListBox or ListBoxItem && !_deleteConfirmationOverlay.IsVisible &&
+            FindTaskRow(e.Source, allowSelectedFallback: true) is { } focusedRow &&
+            FindRealizedCell((focusedRow.Id, TaskInlineField.Planned)) is { } firstCell &&
+            firstCell.Focus(NavigationMethod.Tab))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Handled ||
             _deleteConfirmationOverlay.IsVisible ||
             e.Key != Key.Enter ||
-            IsOpenButtonEvent(e.Source))
+            IsOpenButtonEvent(e.Source) || FindInlineCell(e.Source) is not null || _inlineHost.ContainsInput(e.Source))
         {
             return;
         }
@@ -818,13 +849,16 @@ public partial class TaskListView : UserControl
         }
 
         e.Handled = true;
-        _calendar.Close();
+        viewModel.RequestLeaveInline(() =>
+        {
+            if (!viewModel.CanOpenTaskFromList(row))
+                return;
 
-        SavedReturnFocus.Remove(viewModel);
-        SavedReturnFocus.Add(
-            viewModel, new ReturnFocusRequest(row.Id, preferButtonFocus));
-
-        viewModel.OpenTaskFromList(row);
+            _calendar.Close();
+            SavedReturnFocus.Remove(viewModel);
+            SavedReturnFocus.Add(viewModel, new ReturnFocusRequest(row.Id, preferButtonFocus));
+            viewModel.OpenTaskFromList(row);
+        });
     }
 
     private static TaskListRowViewModel? FindTaskRow(
@@ -1031,11 +1065,17 @@ public partial class TaskListView : UserControl
         object? sender,
         RoutedEventArgs e)
     {
-        // Also clears invalid/incomplete typed text.
-        SyncDateInput(_fromInput, null);
-        SyncDateInput(_toInput, null);
+        if (_loadedViewModel is not { IsInlineRefreshing: false } viewModel)
+            return;
 
-        _calendar.Close();
+        viewModel.RequestLeaveInline(() =>
+        {
+            viewModel.ResetFiltersCommand.Execute(null);
+            // The command may have had no date value to clear.
+            SyncDateInput(_fromInput, viewModel.DateFrom);
+            SyncDateInput(_toInput, viewModel.DateTo);
+            _calendar.Close();
+        });
     }
 
     // Tasks reuses the same calendar Popup as Quick Task and Task Details.
@@ -1059,6 +1099,12 @@ public partial class TaskListView : UserControl
             _loadedViewModel is not { } viewModel ||
             viewModel.IsDeleteConfirmationOpen)
         {
+            return;
+        }
+
+        if (viewModel.InlineEditor is not null)
+        {
+            viewModel.RequestLeaveInline(() => ToggleCalendar(input, target));
             return;
         }
 
@@ -1107,12 +1153,12 @@ public partial class TaskListView : UserControl
         if (ReferenceEquals(input, _fromInput))
         {
             viewModel.DateFrom = value;
-            SyncDateInput(_fromInput, value);
+            SyncDateInput(_fromInput, viewModel.DateFrom);
         }
         else if (ReferenceEquals(input, _toInput))
         {
             viewModel.DateTo = value;
-            SyncDateInput(_toInput, value);
+            SyncDateInput(_toInput, viewModel.DateTo);
         }
     }
 

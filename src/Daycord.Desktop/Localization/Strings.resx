@@ -379,4 +379,43 @@
     <data name="SettingsSaved"><value>Settings saved.</value></data>
     <data name="SettingsSaveFailed"><value>Could not save settings. Previous values remain active.</value></data>
     <data name="SettingsInvalidDuration"><value>Enter a duration from 1m to 24h (e.g. 8h or 7h 30m). The d unit is not allowed here.</value></data>
+  <data name="TaskInlinePlan" xml:space="preserve">
+    <value>Planned time</value>
+  </data>
+  <data name="TaskInlineActual" xml:space="preserve">
+    <value>Actual time</value>
+  </data>
+  <data name="TaskInlineCurrent" xml:space="preserve">
+    <value>Current entry</value>
+  </data>
+  <data name="TaskInlineRecords" xml:space="preserve">
+    <value>Entries</value>
+  </data>
+  <data name="TaskInlineNew" xml:space="preserve">
+    <value>+ New</value>
+  </data>
+  <data name="TaskInlineSelected" xml:space="preserve">
+    <value>Selected</value>
+  </data>
+  <data name="TaskInlineDiscardPrompt" xml:space="preserve">
+    <value>Discard changes to this entry?</value>
+  </data>
+  <data name="TaskInlineReadError" xml:space="preserve">
+    <value>Could not load the time entries.</value>
+  </data>
+  <data name="TaskInlineWriteError" xml:space="preserve">
+    <value>Could not save the change. Try again.</value>
+  </data>
+  <data name="TaskInlineMissing" xml:space="preserve">
+    <value>The task or entry is no longer available.</value>
+  </data>
+  <data name="TaskInlineRefreshError" xml:space="preserve">
+    <value>Saved. Could not refresh the task list.</value>
+  </data>
+  <data name="TaskInlineDateInvalid" xml:space="preserve">
+    <value>Enter a valid date.</value>
+  </data>
+  <data name="TaskInlineDurationInvalid" xml:space="preserve">
+    <value>Enter a positive duration, for example 1h 30m.</value>
+  </data>
 </root>

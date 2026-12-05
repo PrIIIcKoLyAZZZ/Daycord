@@ -279,6 +279,8 @@ public partial class MainWindowViewModel :
         OnPropertyChanged(nameof(DatabaseStatusMessage));
     }
 
+    internal TaskListViewModel TaskListPage => _taskListPage;
+
     // Sidebar navigation
 
     [RelayCommand]
@@ -323,6 +325,13 @@ public partial class MainWindowViewModel :
                 }
             });
 
+            return;
+        }
+
+        if (_navigation.CurrentPage == PageKind.Tasks && page != PageKind.Tasks &&
+            _taskListPage.InlineEditor is not null)
+        {
+            _taskListPage.RequestLeaveInline(() => _ = NavigateToAsync(page));
             return;
         }
 
